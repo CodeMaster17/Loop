@@ -1,5 +1,7 @@
 // Shared domain types for Rasoi.
 
+import type { MealRules } from './domain/mealRules';
+
 export type Slot = 'breakfast' | 'lunch' | 'dinner';
 /** Onboarding meal slots — includes evening snacks (the planner uses the 3 in Slot). */
 export type OnbSlot = 'breakfast' | 'lunch' | 'snacks' | 'dinner';
@@ -80,4 +82,8 @@ export interface Store {
   planVersion?: number;
   /** onboarding choices */
   prefs: Prefs;
+  /** Your own meal rules, pasted into Setup (see domain/mealRules.ts). Kept on this device only. */
+  mealRules?: MealRules;
+  /** date key -> type of day, when it differs from the weekly plan. */
+  dayTypes?: Record<string, string>;
 }

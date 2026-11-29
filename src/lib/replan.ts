@@ -2,6 +2,7 @@
 // v2: no fish or seafood — drop fish from onboarding choices and re-plan the next 7 days.
 import { isFishDish, isRemovedDish } from '../domain/ingredients';
 import type { DayPlan, Slot, Store } from '../types';
+import { isAllowedOn } from './activeRules';
 import { addDays, dkey } from './date';
 import { pick, recentNames, seedDay } from './plan';
 import { seedDayFromPrefs } from './prefs';
@@ -57,4 +58,23 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
     }
   }
   return changed;
+}
+
+/**
+ * Make the next 7 days follow the meal rules in use, replacing only meals that break them.
+ * Mutates `s`; returns how many meals were replaced.
+ */
+export function followRules(s: Store, today: Date = new Date()): number {
+  let replaced = 0;
+  for (let i = 0; i < 7; i++) {
+    const key = dkey(addDays(today, i));
+    const day = s.plan[key];
+    if (!day) continue;
+    for (const slot of SLOTS) {
+      if (isAllowedOn(key, day[slot].name, day[slot].i)) continue;
+      day[slot] = pick(slot, s.settings.diet, [...recentNames(s.plan)], key);
+      replaced += 1;
+    }
+  }
+  return replaced;
 }

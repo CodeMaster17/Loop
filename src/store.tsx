@@ -8,7 +8,9 @@ import { addDays, dkey } from './lib/date';
 import { cancelReminder, scheduleDailyReminder } from './lib/notifications';
 import { pick, recentNames, seedDay } from './lib/plan';
 import { defaultPrefs, seedDayFromPrefs } from './lib/prefs';
-import { PLAN_VERSION, upgradePlan } from './lib/replan';
+import { setActiveRules } from './lib/activeRules';
+import { followRules, PLAN_VERSION, upgradePlan } from './lib/replan';
+import type { MealRules } from './domain/mealRules';
 import type { DayPlan, Lang, Prefs, Recipe, Settings, Slot, Store } from './types';
 
 const KEY = 'rasoiPlanner.v1';
@@ -45,6 +47,10 @@ export interface StoreApi {
   setReminder: (on: boolean) => Promise<void>;
   /** Finish onboarding: save prefs, flip the gate, and seed the week from chosen dishes. */
   completeOnboarding: (prefs: Prefs) => void;
+  /** Use (or, with null, remove) your own meal rules; only meals that break them change. */
+  setMealRules: (rules: MealRules | null) => void;
+  /** Say what type of day a date is, or null to follow the weekly plan. */
+  setDayType: (key: string, type: string | null) => void;
 }
 
 const StoreContext = createContext<StoreApi | null>(null);
@@ -71,7 +77,10 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
             if (!s.done) s.done = {};
             if (typeof s.onboarded !== 'boolean') s.onboarded = false;
             if (!s.prefs) s.prefs = defaultPrefs();
-            if (upgradePlan(s)) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
+            setActiveRules(s.mealRules, s.dayTypes);
+            const upgraded = upgradePlan(s);
+            const followed = followRules(s) > 0;
+            if (upgraded || followed) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
             setStore(s);
             return;
           }
@@ -107,7 +116,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
       commit((n) => {
         for (let i = 0; i < 7; i++) {
           const k = dkey(addDays(today, i));
-          if (!n.plan[k]) n.plan[k] = seedDay(n.settings.diet, recentNames(n.plan));
+          if (!n.plan[k]) n.plan[k] = seedDay(n.settings.diet, recentNames(n.plan), k);
         }
       });
     }
@@ -117,25 +126,28 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
 
   const api: StoreApi = {
     store,
-    newPlan: () => commit((n) => { n.plan[n.cur] = seedDay(n.settings.diet, recentNames(n.plan)); n.seeded = false; }),
+    newPlan: () => commit((n) => { n.plan[n.cur] = seedDay(n.settings.diet, recentNames(n.plan), n.cur); n.seeded = false; }),
     swap: (slot) => commit((n) => {
       const cur = n.plan[n.cur][slot];
-      n.plan[n.cur][slot] = pick(slot, n.settings.diet, [cur.name]);
+      n.plan[n.cur][slot] = pick(slot, n.settings.diet, [cur.name], n.cur);
       n.seeded = false;
     }),
     swapAt: (key, slot) => commit((n) => {
       const day = n.plan[key];
       if (!day) return;
-      day[slot] = pick(slot, n.settings.diet, [day[slot].name]);
+      day[slot] = pick(slot, n.settings.diet, [day[slot].name], key);
       n.seeded = false;
     }),
     shiftDay: (delta) => commit((n) => {
       n.cur = dkey(addDays(new Date(n.cur), delta));
-      if (!n.plan[n.cur]) n.plan[n.cur] = seedDay(n.settings.diet, recentNames(n.plan));
+      if (!n.plan[n.cur]) n.plan[n.cur] = seedDay(n.settings.diet, recentNames(n.plan), n.cur);
     }),
     planWeek: () => commit((n) => {
       const today = new Date();
-      for (let i = 0; i < 7; i++) n.plan[dkey(addDays(today, i))] = seedDay(n.settings.diet, recentNames(n.plan));
+      for (let i = 0; i < 7; i++) {
+        const k = dkey(addDays(today, i));
+        n.plan[k] = seedDay(n.settings.diet, recentNames(n.plan), k);
+      }
       n.seeded = false;
     }),
     addRecipeToToday: (r) => commit((n) => {
@@ -161,10 +173,26 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
       n.onboarded = true;
       const today = new Date();
       n.plan = {};
-      for (let i = 0; i < 7; i++) n.plan[dkey(addDays(today, i))] = seedDayFromPrefs(prefs, n.settings.diet);
+      for (let i = 0; i < 7; i++) {
+        const k = dkey(addDays(today, i));
+        n.plan[k] = seedDayFromPrefs(prefs, n.settings.diet, k);
+      }
       n.cur = dkey(today);
       n.seeded = true;
     }),
+    setMealRules: (rules) => {
+      setActiveRules(rules, rules ? store.dayTypes : {});
+      commit((n) => {
+        if (rules) n.mealRules = rules; else { delete n.mealRules; delete n.dayTypes; }
+        followRules(n);
+      });
+    },
+    setDayType: (key, type) => {
+      const next = { ...store.dayTypes };
+      if (type) next[key] = type; else delete next[key];
+      setActiveRules(store.mealRules, next);
+      commit((n) => { n.dayTypes = next; });
+    },
   };
 
   return <StoreContext.Provider value={api}>{children}</StoreContext.Provider>;

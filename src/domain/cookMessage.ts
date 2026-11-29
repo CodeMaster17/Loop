@@ -17,14 +17,16 @@ export interface CookMessageInput {
   /** lowercase dish name -> YouTube link */
   videos: Record<string, string>;
   emoji: boolean;
+  /** Foods to add (from your meal rules), by meal. */
+  add?: Partial<Record<'breakfast' | 'lunch' | 'dinner' | 'snack' | 'preGym', string[]>>;
 }
 
 const LABELS = {
-  english: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', recipe: 'Recipe', hi: 'Hi', thanks: 'Thank you!' },
-  hinglish: { breakfast: 'Nashta', lunch: 'Lunch', dinner: 'Raat ka khana', recipe: 'Recipe', hi: 'Namaste', thanks: 'Dhanyavaad!' },
+  english: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', preGym: 'Before gym', recipe: 'Recipe', hi: 'Hi', thanks: 'Thank you!' },
+  hinglish: { breakfast: 'Nashta', lunch: 'Lunch', dinner: 'Raat ka khana', snack: 'Snack', preGym: 'Gym se pehle', recipe: 'Recipe', hi: 'Namaste', thanks: 'Dhanyavaad!' },
 } as const;
 
-const ICON = { breakfast: '🌅', lunch: '🍛', dinner: '🌙', recipe: '▶️', hi: '🙏' } as const;
+const ICON = { breakfast: '🌅', lunch: '🍛', dinner: '🌙', snack: '☕', preGym: '🏋️', recipe: '▶️', hi: '🙏' } as const;
 
 function heading(i: CookMessageInput): string {
   const { dayLabel: day, dateSub: date, part } = i;
@@ -43,15 +45,21 @@ function heading(i: CookMessageInput): string {
 
 export function buildCookMessage(i: CookMessageInput): string {
   const L = LABELS[i.lang];
-  const slots = i.part === 'morning' ? (['breakfast', 'lunch'] as const)
-    : i.part === 'dinner' ? (['dinner'] as const)
-      : (['breakfast', 'lunch', 'dinner'] as const);
+  const slots = i.part === 'morning' ? (['preGym', 'breakfast', 'lunch'] as const)
+    : i.part === 'dinner' ? (['snack', 'dinner'] as const)
+      : (['preGym', 'breakfast', 'lunch', 'snack', 'dinner'] as const);
 
   const greet = `${L.hi}${i.cookName ? ` ${i.cookName}` : ''}${i.emoji ? ` ${ICON.hi}` : ','}`;
   const lines: string[] = [greet, heading(i), ''];
   for (const slot of slots) {
+    const extra = i.add?.[slot] ?? [];
+    const lead = `${i.emoji ? `${ICON[slot]} ` : ''}${L[slot]}: `;
+    if (slot === 'snack' || slot === 'preGym') {
+      if (extra.length) lines.push(lead + extra.join(', '));
+      continue;
+    }
     const dish = i.meals[slot];
-    lines.push(`${i.emoji ? `${ICON[slot]} ` : ''}${L[slot]}: ${dish}`);
+    lines.push(lead + dish + (extra.length ? ` (+ ${extra.join(', ')})` : ''));
     const video = i.videos[dish.toLowerCase()];
     if (video) lines.push(`${i.emoji ? `${ICON.recipe} ` : '   '}${L.recipe}: ${video}`);
   }

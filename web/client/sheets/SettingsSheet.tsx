@@ -3,6 +3,7 @@ import { palette as c } from '../../shared/src/design/palette';
 import { useStore } from '../../shared/src/store';
 import type { Diet } from '../../shared/src/types';
 import { Btn, Sheet } from '../components/ui';
+import { MealRulesForm } from './MealRulesForm';
 import { isInstalled, pushSupported } from '../push';
 
 const PROTEIN_STEPS = [45, 60, 75, 90, 110];
@@ -57,8 +58,8 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <span style={lbl}>{`Daily protein target — ${protein} g`}</span>
-      <div style={{ display: 'flex', gap: 6 }}>
+      <span style={lbl}>{store.mealRules ? 'Daily protein target — set by your plan' : `Daily protein target — ${protein} g`}</span>
+      <div style={{ display: store.mealRules ? 'none' : 'flex', gap: 6 }}>
         {PROTEIN_STEPS.map((g) => (
           <button key={g} type="button" onClick={() => setProtein(g)} style={pick(protein === g)}>{g}</button>
         ))}
@@ -80,6 +81,8 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
           <span style={{ width: 22, height: 22, borderRadius: 99, background: '#fff' }} />
         </span>
       </button>
+
+      <MealRulesForm />
 
       <Btn label="Save" kind="primary" icon="checkmark" onPress={() => { updateSettings({ cookName: name.trim(), cookNum: num.trim(), diet, protein }); onClose(); }} style={{ marginTop: 18 }} />
     </>

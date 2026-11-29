@@ -2,6 +2,7 @@
 import { LIB } from '../data';
 import { DISHES } from '../data/cuisines';
 import { isFishDish } from '../domain/ingredients';
+import { dayRules, isAllowedOn } from './activeRules';
 import { isInRotation } from './rotation';
 import type { DayPlan, Diet, LibMeal, Meal, Slot } from '../types';
 import { addDays, dkey } from './date';
@@ -26,16 +27,16 @@ const ALL: LibMeal[] = (() => {
 
 /**
  * Pick a meal for a slot: never fish, only dishes you ADDED on the Menu card (if none of
- * those fit this slot, any dish does), honouring diet and avoiding recent dishes.
+ * those fit this slot, any dish does), honouring diet, your meal rules for that date (if
+ * any) and avoiding recent dishes.
  */
-export function pick(type: Slot, diet: Diet, avoid: string[] = []): Meal {
-  const base = ALL.filter((m) => {
-    if (m.t !== type) return false;
-    if (isFishDish(m.name, m.i)) return false;
-    if (diet === 'veg' && !m.v) return false;
-    if (diet === 'nonveg' && m.v && Math.random() > 0.35) return false;
-    return true;
-  });
+export function pick(type: Slot, diet: Diet, avoid: string[] = [], key?: string): Meal {
+  const edible = ALL.filter((m) => m.t === type && !isFishDish(m.name, m.i) && !(diet === 'veg' && !m.v));
+  // Rules that would leave nothing at all to eat can't be followed for this meal.
+  const allowed = edible.filter((m) => isAllowedOn(key, m.name, m.i));
+  const usable = allowed.length ? allowed : edible;
+  const leaning = usable.filter((m) => !(diet === 'nonveg' && m.v && Math.random() > 0.35));
+  const base = leaning.length ? leaning : usable;
   const added = base.filter((m) => isInRotation(m.name));
   const pool = added.length ? added : base;
   const fresh = pool.filter((m) => avoid.indexOf(m.name) < 0);
@@ -44,11 +45,11 @@ export function pick(type: Slot, diet: Diet, avoid: string[] = []): Meal {
   return { name: m.name, p: m.p, v: m.v, i: m.i.slice() };
 }
 
-export function seedDay(diet: Diet, avoid: string[] = []): DayPlan {
+export function seedDay(diet: Diet, avoid: string[] = [], key?: string): DayPlan {
   return {
-    breakfast: pick('breakfast', diet, avoid),
-    lunch: pick('lunch', diet, avoid),
-    dinner: pick('dinner', diet, avoid),
+    breakfast: pick('breakfast', diet, avoid, key),
+    lunch: pick('lunch', diet, avoid, key),
+    dinner: pick('dinner', diet, avoid, key),
   };
 }
 
@@ -69,14 +70,18 @@ export function weekIngredients(plan: Record<string, DayPlan>): Record<string, n
   const today = new Date();
   const map: Record<string, number> = {};
   for (let i = 0; i < 7; i++) {
-    const day = plan[dkey(addDays(today, i))];
+    const key = dkey(addDays(today, i));
+    const day = plan[key];
     if (!day) continue;
+    const count = (it: string) => {
+      const k = it.toLowerCase().trim();
+      map[k] = (map[k] ?? 0) + 1;
+    };
     SLOTS.forEach((s) => {
-      day[s].i.forEach((it) => {
-        const k = it.toLowerCase().trim();
-        map[k] = (map[k] ?? 0) + 1;
-      });
+      day[s].i.forEach(count);
     });
+    const extra = dayRules(key, day);
+    if (extra) Object.values(extra.add).forEach((ps) => ps.forEach((x) => x.items.forEach(count)));
   }
   return map;
 }
