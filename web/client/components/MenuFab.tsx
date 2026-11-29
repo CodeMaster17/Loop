@@ -40,8 +40,8 @@ export function MenuFab({ categories, bottom, onPick }: { categories: FabCategor
               style={{ display: 'flex', width: '100%', alignItems: 'center', padding: '12px 18px' }}
             >
               <span style={{ fontSize: 16, marginRight: 10 }}>{c.emoji}</span>
-              <span style={{ flex: 1, color: p.white, fontSize: 15, fontWeight: 600 }}>{c.title}</span>
-              <span style={{ color: p.barIdle, fontSize: 14, fontWeight: 600 }}>{c.count}</span>
+              <span style={{ flex: 1, color: p.white, fontSize: 15, fontWeight: 400 }}>{c.title}</span>
+              <span style={{ color: p.barIdle, fontSize: 14, fontWeight: 400 }}>{c.count}</span>
             </button>
           ))}
         </div>
@@ -59,7 +59,7 @@ export function MenuFab({ categories, bottom, onPick }: { categories: FabCategor
         }}
       >
         <Icon name={open ? 'close' : 'restaurant'} size={22} color={p.white} />
-        <span style={{ color: p.white, fontSize: 10, fontWeight: 700, letterSpacing: 0.8, marginTop: 1 }}>{open ? 'CLOSE' : 'MENU'}</span>
+        <span style={{ color: p.white, fontSize: 10, fontWeight: 500, letterSpacing: 0.8, marginTop: 1 }}>{open ? 'CLOSE' : 'MENU'}</span>
       </button>
     </>
   );

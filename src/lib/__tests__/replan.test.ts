@@ -6,7 +6,7 @@ import type { DayPlan, Meal, Store } from '../../types';
 
 const TODAY = new Date(2026, 10, 12);
 const fish: Meal = { name: 'Fish Curry + Rice', p: 30, v: false, i: ['fish', 'rice'] };
-const poha: Meal = { name: 'Poha with peanuts', p: 8, v: true, i: ['poha'] };
+const oats: Meal = { name: 'Masala Oats', p: 10, v: true, i: ['oats'] };
 
 function store(plan: Record<string, DayPlan>, planVersion?: number): Store {
   return {
@@ -36,7 +36,7 @@ describe('isFishDish', () => {
 
 describe('upgradePlan', () => {
   it('re-plans the next 7 days once, with no fish, and drops fish from onboarding picks', () => {
-    const s = store({ [dkey(TODAY)]: { breakfast: poha, lunch: fish, dinner: fish } });
+    const s = store({ [dkey(TODAY)]: { breakfast: oats, lunch: fish, dinner: fish } });
     expect(upgradePlan(s, TODAY)).toBe(true);
     expect(s.planVersion).toBe(PLAN_VERSION);
     for (let i = 0; i < 7; i++) expect(s.plan[dkey(addDays(TODAY, i))]).toBeDefined();
@@ -46,12 +46,12 @@ describe('upgradePlan', () => {
   });
 
   it('does nothing on a later launch when the plan is already clean', () => {
-    const s = store({ [dkey(TODAY)]: { breakfast: poha, lunch: poha, dinner: poha } }, PLAN_VERSION);
+    const s = store({ [dkey(TODAY)]: { breakfast: oats, lunch: oats, dinner: oats } }, PLAN_VERSION);
     expect(upgradePlan(s, TODAY)).toBe(false);
   });
 
   it('still replaces a fish meal found in an up-to-date plan', () => {
-    const s = store({ [dkey(addDays(TODAY, -3))]: { breakfast: poha, lunch: fish, dinner: poha } }, PLAN_VERSION);
+    const s = store({ [dkey(addDays(TODAY, -3))]: { breakfast: oats, lunch: fish, dinner: oats } }, PLAN_VERSION);
     expect(upgradePlan(s, TODAY)).toBe(true);
     expect(isFishDish(s.plan[dkey(addDays(TODAY, -3))].lunch.name)).toBe(false);
   });
@@ -63,29 +63,39 @@ describe('upgradePlan', () => {
     const tomorrow = dkey(addDays(TODAY, 1));
     const s = store({
       [dkey(TODAY)]: { breakfast: paratha, lunch: dalma, dinner: makhani },
-      [tomorrow]: { breakfast: poha, lunch: poha, dinner: dalma },
+      [tomorrow]: { breakfast: oats, lunch: oats, dinner: dalma },
     }, PLAN_VERSION);
-    s.prefs.menu.breakfast = ['Aloo Paratha + curd', 'Poha'];
+    s.prefs.menu.breakfast = ['Aloo Paratha + curd', 'Upma'];
     s.prefs.menu.dinner = ['Dalma + Rice'];
     expect(upgradePlan(s, TODAY)).toBe(true);
     expect(allMeals(s).some((m) => isRemovedDish(m.name))).toBe(false);
     expect(s.plan[dkey(TODAY)].dinner).toEqual(makhani);
-    expect(s.plan[tomorrow].breakfast).toEqual(poha);
-    expect(s.plan[tomorrow].lunch).toEqual(poha);
-    expect(s.prefs.menu.breakfast).toEqual(['Poha']);
+    expect(s.plan[tomorrow].breakfast).toEqual(oats);
+    expect(s.plan[tomorrow].lunch).toEqual(oats);
+    expect(s.prefs.menu.breakfast).toEqual(['Upma']);
     expect(s.prefs.menu.dinner).toEqual([]);
     expect(upgradePlan(s, TODAY)).toBe(false);
   });
 
+  it('replaces poha meals, and only those', () => {
+    const poha = { name: 'Chuda (Poha) + curd', p: 8, v: true, i: ['flattened rice'] };
+    const s = store({ [dkey(TODAY)]: { breakfast: poha, lunch: oats, dinner: oats } }, PLAN_VERSION);
+    s.prefs.menu.breakfast = ['Poha', 'Upma'];
+    expect(upgradePlan(s, TODAY)).toBe(true);
+    expect(isRemovedDish(s.plan[dkey(TODAY)].breakfast.name)).toBe(false);
+    expect(s.plan[dkey(TODAY)].lunch).toEqual(oats);
+    expect(s.prefs.menu.breakfast).toEqual(['Upma']);
+  });
+
   it('plans only ADDED dishes once some are added', () => {
-    setAddedDishNames(['Poha with peanuts', 'Chole + Rice', 'Palak Paneer + 2 Roti']);
+    setAddedDishNames(['Masala Oats', 'Chole + Rice', 'Palak Paneer + 2 Roti']);
     expect(isInRotation('chole + rice')).toBe(true);
     expect(isInRotation('Rajma Chawal + salad')).toBe(false);
     const s = store({});
     s.prefs.menu = { breakfast: [], lunch: [], snacks: [], dinner: [] };
     upgradePlan(s, TODAY);
     const days = Object.values(s.plan);
-    expect(days.every((d) => d.breakfast.name === 'Poha with peanuts')).toBe(true);
+    expect(days.every((d) => d.breakfast.name === 'Masala Oats')).toBe(true);
     expect(days.every((d) => d.lunch.name === 'Chole + Rice')).toBe(true);
     expect(days.every((d) => d.dinner.name === 'Palak Paneer + 2 Roti')).toBe(true);
   });

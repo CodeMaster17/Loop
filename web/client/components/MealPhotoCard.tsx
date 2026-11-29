@@ -2,6 +2,7 @@
 // bottom, a swap button on the photo, then dish name and protein.
 import type { DishPhoto } from '../../shared/src/db/repo';
 import { palette as p } from '../../shared/src/design/palette';
+import { dishFibre } from '../../shared/src/lib/nutrition';
 import { dishImage } from '../../shared/src/lib/dishImage';
 import type { Meal } from '../../shared/src/types';
 import { imageUrl } from '../image';
@@ -29,7 +30,7 @@ export function MealPhotoCard({ slotLabel, meal, photo, onSwap }: {
           </div>
         )}
         <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 52, background: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.22) 45%, rgba(0,0,0,0.45) 100%)' }} />
-        <span style={{ position: 'absolute', left: 9, bottom: 7, color: p.white, fontSize: 12, fontWeight: 800, letterSpacing: 0.6 }}>{slotLabel}</span>
+        <span style={{ position: 'absolute', left: 9, bottom: 7, color: p.white, fontSize: 12, fontWeight: 600, letterSpacing: 0.6 }}>{slotLabel}</span>
         <button
           type="button"
           className="press press-more"
@@ -40,12 +41,12 @@ export function MealPhotoCard({ slotLabel, meal, photo, onSwap }: {
           <Icon name="shuffle" size={15} color={p.ink} />
         </button>
       </div>
-      <div className="clamp2" style={{ color: p.ink, fontSize: 13.5, fontWeight: 700, marginTop: 7, lineHeight: '17px' }}>{meal.name}</div>
+      <div className="clamp2" style={{ color: p.ink, fontSize: 13.5, fontWeight: 500, marginTop: 7, lineHeight: '17px' }}>{meal.name}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3 }}>
         <VegMark veg={meal.v} size={11} />
-        <Icon name="flame" size={11} color={p.brand} />
-        <span style={{ color: p.ink, fontSize: 12, fontWeight: 600 }}>{`${meal.p}g`}</span>
+        <span style={{ color: p.ink, fontSize: 11.5, fontWeight: 400 }}>{`Protein ${meal.p} g`}</span>
       </div>
+      <div style={{ color: p.inkSoft, fontSize: 11.5, marginTop: 1, marginLeft: 15 }}>{`Fibre ~${Math.round(dishFibre(meal.name, meal.i))} g`}</div>
     </div>
   );
 }

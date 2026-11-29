@@ -65,7 +65,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
 
   return (
     <div>
-      <h2 style={{ color: p.ink, fontWeight: 700, fontSize: 18 }}>
+      <h2 style={{ color: p.ink, fontWeight: 500, fontSize: 18 }}>
         {ctx.kind === 'grocery' ? 'Send grocery list' : `Send to ${s.cookName || 'your cook'}`}
       </h2>
       <p style={{ color: p.inkSoft, fontSize: 13, marginTop: 4, marginBottom: 14, lineHeight: '19px' }}>
@@ -83,7 +83,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setPart(x.key)}
-                style={{ flex: 1, padding: '9px 0', borderRadius: 8, textAlign: 'center', background: on ? p.surface : 'transparent', boxShadow: on ? '0 1px 4px rgba(0,0,0,0.08)' : 'none', color: on ? p.ink : p.inkSoft, fontSize: 13, fontWeight: on ? 700 : 500 }}
+                style={{ flex: 1, padding: '9px 0', borderRadius: 8, textAlign: 'center', background: on ? p.surface : 'transparent', boxShadow: on ? '0 1px 4px rgba(0,0,0,0.08)' : 'none', color: on ? p.ink : p.inkSoft, fontSize: 13, fontWeight: on ? 500 : 400 }}
               >
                 {x.label}
               </button>
@@ -102,7 +102,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
             {(['english', 'hinglish'] as Lang[]).map((l) => {
               const on = s.lang === l;
               return (
-                <button key={l} type="button" onClick={() => setLang(l)} style={{ flex: 1, padding: '7px 0', borderRadius: 6, textAlign: 'center', background: on ? p.surface : 'transparent', color: on ? p.ink : p.inkSoft, fontWeight: on ? 700 : 500, fontSize: 12.5, textTransform: 'capitalize' }}>
+                <button key={l} type="button" onClick={() => setLang(l)} style={{ flex: 1, padding: '7px 0', borderRadius: 6, textAlign: 'center', background: on ? p.surface : 'transparent', color: on ? p.ink : p.inkSoft, fontWeight: on ? 500 : 400, fontSize: 12.5, textTransform: 'capitalize' }}>
                   {l}
                 </button>
               );

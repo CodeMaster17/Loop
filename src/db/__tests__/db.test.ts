@@ -90,11 +90,11 @@ describe('seed', () => {
   it('carries over onboarding choices, cook and protein target', async () => {
     const db = await fresh();
     await seedIfEmpty(db, {
-      prefs: { menu: { breakfast: ['Poha with peanuts'], lunch: ['Chole + Rice'], snacks: [], dinner: [] }, pantry: { Salt: false, Rice: true } },
+      prefs: { menu: { breakfast: ['Masala Oats'], lunch: ['Chole + Rice'], snacks: [], dinner: [] }, pantry: { Salt: false, Rice: true } },
       settings: { cookName: 'Test Cook', cookNum: '910000000000', protein: 90, lang: 'hinglish' },
     });
     const active = await listDishes(db, { activeOnly: true });
-    expect(active.map((d) => d.name).sort()).toEqual(['Chole + Rice', 'Poha with peanuts']);
+    expect(active.map((d) => d.name).sort()).toEqual(['Chole + Rice', 'Masala Oats']);
     const ings = await listIngredients(db);
     expect(ings.find((i) => i.key === 'salt')?.level).toBe('out');
     expect(ings.find((i) => i.key === 'rice')?.level).toBe('ok');
@@ -167,6 +167,16 @@ describe('migration v5', () => {
     const rows = await db.getAllAsync<{ name: string; active: number }>('SELECT name, active FROM dishes WHERE active = 0');
     expect(rows).toHaveLength(2);
     expect((await dishesNeedingPhoto(db, 10)).map((d) => d.name)).toEqual(['Dal Makhani + Rice']);
+  });
+
+  it('v6 does the same for poha on a phone already at v5', async () => {
+    const db = openTestDb();
+    for (const sql of MIGRATIONS.slice(0, 5)) await db.execAsync(sql);
+    await db.execAsync('PRAGMA user_version = 5');
+    for (const name of ['Poha with peanuts', 'Chuda (Poha) + curd', 'Vegetable Upma']) await db.runAsync('INSERT INTO dishes (name, slots, active) VALUES (?, 1, 1)', name);
+    expect(await migrate(db)).toBe(MIGRATIONS.length);
+    expect((await listDishes(db)).map((d) => d.name)).toEqual(['Vegetable Upma']);
+    expect(await db.getAllAsync('SELECT id FROM dishes WHERE active = 1')).toHaveLength(1);
   });
 
   it('never seeds them on a new database', () => {

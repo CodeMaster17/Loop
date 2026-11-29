@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { getDb } from '../../shared/src/db/open';
 import { type Dish, setDishYoutube } from '../../shared/src/db/repo';
 import { palette as p } from '../../shared/src/design/palette';
+import { dishFibre } from '../../shared/src/lib/nutrition';
 import { parseYouTube } from '../../shared/src/domain/youtube';
 import { Icon } from '../components/Icon';
 import { Btn, Sheet, VegMark } from '../components/ui';
@@ -50,10 +51,10 @@ function DishBody({ dish, onClose, onChanged, onToggle }: {
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <VegMark veg={dish.veg} />
-        <h2 className="clamp2" style={{ flex: 1, color: p.ink, fontSize: 19, fontWeight: 700 }}>{dish.name}</h2>
+        <h2 className="clamp2" style={{ flex: 1, color: p.ink, fontSize: 19, fontWeight: 500 }}>{dish.name}</h2>
       </div>
       <p style={{ color: p.inkSoft, fontSize: 13, marginTop: 4 }}>
-        {`${Math.round(dish.proteinG)} g protein per serving${dish.soak ? '  ·  soak overnight' : ''}`}
+        {`${Math.round(dish.proteinG)} g protein · ~${Math.round(dishFibre(dish.name))} g fibre per serving${dish.soak ? '  ·  soak overnight' : ''}`}
       </p>
 
       <Btn
@@ -64,7 +65,7 @@ function DishBody({ dish, onClose, onChanged, onToggle }: {
         style={{ marginTop: 16 }}
       />
 
-      <h3 style={{ color: p.ink, fontSize: 15, fontWeight: 700, marginTop: 22 }}>Recipe video</h3>
+      <h3 style={{ color: p.ink, fontSize: 15, fontWeight: 500, marginTop: 22 }}>Recipe video</h3>
       <p style={{ color: p.inkSoft, fontSize: 12.5, marginTop: 2 }}>Sent to your cook with this dish on WhatsApp.</p>
 
       {video ? (
@@ -79,7 +80,7 @@ function DishBody({ dish, onClose, onChanged, onToggle }: {
           </a>
           <div style={{ display: 'flex', alignItems: 'center', marginTop: 8, gap: 8 }}>
             <span className="clamp1" style={{ flex: 1, color: p.inkSoft, fontSize: 12.5 }}>{video.url}</span>
-            <button type="button" onClick={() => { void remove(); }} style={{ color: p.nonVeg, fontSize: 13, fontWeight: 600, padding: 4 }}>Remove</button>
+            <button type="button" onClick={() => { void remove(); }} style={{ color: p.nonVeg, fontSize: 13, fontWeight: 400, padding: 4 }}>Remove</button>
           </div>
         </div>
       ) : (
@@ -103,7 +104,7 @@ function DishBody({ dish, onClose, onChanged, onToggle }: {
         </form>
       )}
 
-      <button type="button" onClick={onClose} style={{ display: 'block', margin: '18px auto 0', padding: 6, color: p.inkSoft, fontSize: 14, fontWeight: 600 }}>Done</button>
+      <button type="button" onClick={onClose} style={{ display: 'block', margin: '18px auto 0', padding: 6, color: p.inkSoft, fontSize: 14, fontWeight: 400 }}>Done</button>
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function TabBar<K extends string>({ tabs, active, onChange }: { tabs: Tab
               style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '7px 0', gap: 1 }}
             >
               <Icon name={on ? t.iconActive : t.icon} size={20} color={on ? p.brand : p.barIdle} />
-              <span className="clamp1" style={{ fontSize: 10.5, fontWeight: 600, color: on ? p.ink : p.barIdle, transition: 'color 200ms' }}>{t.label}</span>
+              <span className="clamp1" style={{ fontSize: 10.5, fontWeight: 400, color: on ? p.ink : p.barIdle, transition: 'color 200ms' }}>{t.label}</span>
             </button>
           );
         })}

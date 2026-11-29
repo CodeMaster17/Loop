@@ -80,7 +80,7 @@ function Root() {
       {/* Header */}
       <header style={{ padding: 'calc(var(--safe-top) + 10px) 18px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: c.ink, letterSpacing: -0.3, lineHeight: '32px' }}>Rasoi</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 500, color: c.ink, letterSpacing: -0.3, lineHeight: '32px' }}>Rasoi</h1>
           <p style={{ color: c.inkSoft, fontSize: 12.5 }}>{s.cookName ? `Cooking with ${s.cookName}` : 'Aaj kya banega?'}</p>
         </div>
         <button

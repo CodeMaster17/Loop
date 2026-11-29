@@ -3,6 +3,7 @@
 import type { Dish } from '../../shared/src/db/repo';
 import { palette as p } from '../../shared/src/design/palette';
 import { HIGH_PROTEIN_G } from '../../shared/src/domain/menuCard';
+import { dishFibre } from '../../shared/src/lib/nutrition';
 import { dishImage } from '../../shared/src/lib/dishImage';
 import { imageUrl } from '../image';
 import { useLongPress } from '../useLongPress';
@@ -37,7 +38,7 @@ export function DishTile({ dish, placeholderEmoji, onToggle, onWrongPhoto, onOpe
       {dish.youtubeUrl ? (
         <div style={{ position: 'absolute', top: 8, left: 8, display: 'flex', alignItems: 'center', gap: 3, background: 'rgba(0,0,0,0.6)', borderRadius: 6, padding: '3px 6px', pointerEvents: 'none' }}>
           <Icon name="logo-youtube" size={11} color={p.white} />
-          <span style={{ color: p.white, fontSize: 10.5, fontWeight: 700 }}>Recipe</span>
+          <span style={{ color: p.white, fontSize: 10.5, fontWeight: 500 }}>Recipe</span>
         </div>
       ) : null}
 
@@ -46,19 +47,19 @@ export function DishTile({ dish, placeholderEmoji, onToggle, onWrongPhoto, onOpe
         {high ? (
           <span style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Icon name="flame" size={12} color={p.brand} />
-            <span style={{ color: p.brand, fontSize: 11.5, fontWeight: 600 }}>High protein</span>
+            <span style={{ color: p.brand, fontSize: 11.5, fontWeight: 400 }}>High protein</span>
           </span>
         ) : null}
-        <span style={{ marginLeft: 'auto', background: p.vegSoft, borderRadius: 99, padding: '2px 7px', color: p.vegDeep, fontSize: 11.5, fontWeight: 700 }}>
-          {`${Math.round(dish.proteinG)}g`}
+        <span style={{ marginLeft: 'auto', background: p.vegSoft, borderRadius: 99, padding: '2px 7px', color: p.vegDeep, fontSize: 11.5, fontWeight: 500 }}>
+          {`${Math.round(dish.proteinG)}g P`}
         </span>
       </div>
 
-      <div className="clamp2" onClick={() => onOpen(dish)} style={{ color: p.ink, fontSize: 14.5, fontWeight: 600, marginTop: 4, lineHeight: '19px', cursor: 'pointer' }}>{dish.name}</div>
+      <div className="clamp2" onClick={() => onOpen(dish)} style={{ color: p.ink, fontSize: 14.5, fontWeight: 400, marginTop: 4, lineHeight: '19px', cursor: 'pointer' }}>{dish.name}</div>
 
       <div style={{ display: 'flex', alignItems: 'center', marginTop: 8 }}>
         <span className="clamp1" style={{ color: p.inkFaint, fontSize: 11.5, flex: 1 }}>
-          {dish.soak ? '💧 Soak overnight' : 'protein / serving'}
+          {dish.soak ? `💧 Fibre ~${Math.round(dishFibre(dish.name))} g` : `Fibre ~${Math.round(dishFibre(dish.name))} g`}
         </span>
         <button
           type="button"
@@ -70,7 +71,7 @@ export function DishTile({ dish, placeholderEmoji, onToggle, onWrongPhoto, onOpe
             width: 86, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
             border: `1px solid ${dish.active ? p.brand : p.line}`, background: dish.active ? p.brandSoft : p.surface,
             boxShadow: dish.active ? 'none' : '0 2px 6px rgba(0,0,0,0.06)',
-            color: p.brand, fontSize: 13, fontWeight: 700, letterSpacing: 0.3, whiteSpace: 'nowrap',
+            color: p.brand, fontSize: 13, fontWeight: 500, letterSpacing: 0.3, whiteSpace: 'nowrap',
           }}
         >
           {dish.active ? 'ADDED ✓' : 'ADD'}

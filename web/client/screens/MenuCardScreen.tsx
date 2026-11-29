@@ -129,7 +129,7 @@ export function MenuCardScreen({ bottomInset }: { bottomInset: string }) {
       {rows.length === 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 60, paddingLeft: 30, paddingRight: 30 }}>
           <span style={{ fontSize: 34 }}>🔍</span>
-          <span style={{ color: p.ink, fontSize: 16, fontWeight: 600, marginTop: 8 }}>No dishes match</span>
+          <span style={{ color: p.ink, fontSize: 16, fontWeight: 400, marginTop: 8 }}>No dishes match</span>
           <span style={{ color: p.inkSoft, fontSize: 13, marginTop: 4, textAlign: 'center' }}>Try another search or turn off a filter.</span>
         </div>
       ) : (
@@ -143,7 +143,7 @@ export function MenuCardScreen({ bottomInset }: { bottomInset: string }) {
               aria-expanded={!item.collapsed}
               style={{ display: 'flex', width: '100%', alignItems: 'center', padding: `22px ${GUTTER}px 14px` }}
             >
-              <span style={{ flex: 1, color: p.ink, fontSize: 19, fontWeight: 700 }}>{`${item.section.title} (${item.section.dishes.length})`}</span>
+              <span style={{ flex: 1, color: p.ink, fontSize: 19, fontWeight: 500 }}>{`${item.section.title} (${item.section.dishes.length})`}</span>
               <Icon name={item.collapsed ? 'chevron-down' : 'chevron-up'} size={20} color={p.ink} />
             </button>
           ) : (
@@ -206,7 +206,7 @@ function TextChip({ icon, label, on, onPress }: { icon: IconName; label: string;
       style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 12px', borderRadius: 8, border: `1px solid ${on ? p.brand : p.line}`, background: on ? p.brandSoft : p.surface, flexShrink: 0, whiteSpace: 'nowrap' }}
     >
       <Icon name={icon} size={14} color={on ? p.brand : p.inkSoft} />
-      <span style={{ color: on ? p.brandInk : p.ink, fontSize: 13.5, fontWeight: 500 }}>{label}</span>
+      <span style={{ color: on ? p.brandInk : p.ink, fontSize: 13.5, fontWeight: 400 }}>{label}</span>
     </button>
   );
 }

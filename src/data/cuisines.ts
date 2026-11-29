@@ -57,7 +57,6 @@ const E = ['north-eastern'];
 
 export const DISHES: OnbDish[] = [
   // ---------- North Indian ----------
-  { name: 'Poha', slot: 'breakfast', cuisines: N, veg: true, p: 8, i: ['poha', 'onion', 'peanuts'] },
   { name: 'Besan Chilla', slot: 'breakfast', cuisines: N, veg: true, p: 15, i: ['besan', 'onion', 'tomato'] },
   { name: 'Bedmi Puri + Aloo Sabzi', slot: 'breakfast', cuisines: N, veg: true, p: 10, i: ['atta', 'urad dal', 'potato'] },
   { name: 'Rajma Chawal', slot: 'lunch', cuisines: N, veg: true, p: 16, i: ['rajma', 'rice', 'onion', 'tomato'] },
@@ -99,7 +98,6 @@ export const DISHES: OnbDish[] = [
   { name: 'Tomato Rice', slot: 'dinner', cuisines: S, veg: true, p: 8, i: ['rice', 'tomato', 'onion'] },
 
   // ---------- North Eastern / Odisha ----------
-  { name: 'Chuda (Poha) + curd', slot: 'breakfast', cuisines: E, veg: true, p: 8, i: ['flattened rice', 'curd', 'sugar'] },
   { name: 'Ghugni', slot: 'breakfast', cuisines: E, veg: true, p: 14, i: ['yellow peas', 'onion', 'tomato'] },
   { name: 'Suji Upma', slot: 'breakfast', cuisines: E, veg: true, p: 8, i: ['sooji', 'onion', 'peas'] },
   { name: 'Aloo Chop + Muri', slot: 'breakfast', cuisines: E, veg: true, p: 7, i: ['potato', 'besan', 'puffed rice'] },

@@ -2,6 +2,7 @@
 // (always or on some weekdays), and portions added to meals to reach the protein target.
 // Pure and generic: the rules themselves are the user's own data and stay on their device.
 import type { Meal, Slot } from '../types';
+import { isRemovedDish } from './ingredients';
 
 export type Range = [number, number];
 export type Weekday = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
@@ -13,6 +14,8 @@ export interface Portion {
   /** grams of protein */
   protein: number;
   kcal?: number;
+  /** grams of fibre; left out when not known */
+  fibre?: number;
   /** shopping ingredients */
   items: string[];
   /** false = you handle it yourself, so it's left out of the cook's message. */
@@ -27,7 +30,10 @@ export interface DayType {
   label: string;
   protein: Range;
   kcal?: Range;
+  fibre?: Range;
   note?: string;
+  /** The meal eaten after training on this type of day. */
+  mealAfter?: Slot;
   /** Always added on this type of day. */
   add: FixedPortion[];
 }
@@ -44,6 +50,8 @@ export interface MealRules {
   name: string;
   dayTypes: Record<string, DayType>;
   week: Record<Weekday, string>;
+  /** The workout planned for a weekday, shown with that day's protein. */
+  sessions?: Partial<Record<Weekday, string>>;
   avoid: AvoidRule[];
   mealProtein: Partial<Record<Slot | 'snack', Range>>;
   /** Choices per meal; the best-fitting ones are picked each day. */
@@ -99,6 +107,7 @@ function portion(v: unknown, what: string): Portion {
     name,
     protein: num(o.protein ?? 0, `${name} protein`, 150),
     ...(o.kcal === undefined ? {} : { kcal: num(o.kcal, `${name} kcal`, 3000) }),
+    ...(o.fibre === undefined ? {} : { fibre: num(o.fibre, `${name} fibre`, 100) }),
     items: words(o.items, `${name} items`),
     cook: o.cook !== false,
     unlessDish: words(o.unlessDish, `${name} unlessDish`),
@@ -134,7 +143,9 @@ function build(raw: string): MealRules {
       label: text(d.label, `${key} label`, 40),
       protein: range(d.protein, `${key} protein`, 400),
       ...(d.kcal === undefined ? {} : { kcal: range(d.kcal, `${key} kcal`, 8000) }),
+      ...(d.fibre === undefined ? {} : { fibre: range(d.fibre, `${key} fibre`, 200) }),
       ...(d.note === undefined ? {} : { note: text(d.note, `${key} note`, 300) }),
+      ...(d.mealAfter === undefined ? {} : { mealAfter: SLOTS.includes(d.mealAfter as Slot) ? (d.mealAfter as Slot) : fail(`${key} mealAfter should be breakfast, lunch or dinner.`) }),
       add: list(d.add, `${key} add`, 10).map((p) => fixed(p, `${key} add`)),
     };
   }
@@ -144,6 +155,10 @@ function build(raw: string): MealRules {
   const rawWeek = obj(o.week, 'week');
   const week = {} as Record<Weekday, string>;
   for (const d of WEEKDAYS) week[d] = type(rawWeek[d], `week ${d}`);
+
+  const rawSessions = o.sessions === undefined ? {} : obj(o.sessions, 'sessions');
+  const sessions: MealRules['sessions'] = {};
+  for (const d of WEEKDAYS) if (rawSessions[d] !== undefined) sessions[d] = text(rawSessions[d], `sessions ${d}`, 120);
 
   const mealProtein: MealRules['mealProtein'] = {};
   const portions: MealRules['portions'] = {};
@@ -159,6 +174,7 @@ function build(raw: string): MealRules {
     name: text(o.name, 'name', 60),
     dayTypes,
     week,
+    sessions,
     avoid: list(o.avoid, 'avoid', 20).map((v) => {
       const a = obj(v, 'An avoid rule');
       const days = list(a.days, 'avoid days', 7).map((d) => (WEEKDAYS.includes(d as Weekday) ? (d as Weekday) : fail('avoid days should be like "tue".')));
@@ -212,6 +228,11 @@ export function isAvoided(rules: MealRules, key: string, name: string, ingredien
     && r.words.some((w) => hasWord(name, w) || (r.where === 'any' && ingredients.some((i) => hasWord(i, w)))));
 }
 
+/** The workout for a date, unless you chose a different type of day for it. */
+export function sessionFor(rules: MealRules, key: string, typeKey: string): string | undefined {
+  return typeKey === rules.week[weekdayOf(key)] ? rules.sessions?.[weekdayOf(key)] : undefined;
+}
+
 export interface DayRules {
   typeKey: string;
   type: DayType;
@@ -248,7 +269,7 @@ export function applyDayRules(rules: MealRules, key: string, meals: Record<Slot,
   const turn = dayNumber(key);
   const dishName = (slot: AddSlot) => (slot === 'snack' || slot === 'preGym' ? '' : meals[slot].name);
   const fits = (p: Portion, slot: AddSlot) =>
-    !isAvoided(rules, key, p.name, p.items) && !p.unlessDish.some((w) => hasWord(dishName(slot), w));
+    !isRemovedDish(p.name) && !isAvoided(rules, key, p.name, p.items) && !p.unlessDish.some((w) => hasWord(dishName(slot), w));
 
   const add: Record<AddSlot, Portion[]> = { breakfast: [], lunch: [], dinner: [], snack: [], preGym: [] };
   for (const f of [...rules.always, ...type.add]) if (fits(f, f.slot)) add[f.slot].push(f);

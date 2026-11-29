@@ -33,7 +33,7 @@ function btnStyle(kind: BtnKind, small: boolean): React.CSSProperties {
     display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: small ? 5 : 8,
     background: bg, border: filled ? 'none' : `1px solid ${p.line}`, color: filled ? p.white : p.ink,
     boxShadow: filled ? `0 4px 10px ${bg}47` : '0 1px 4px rgba(0,0,0,0.04)',
-    fontSize: small ? 13 : 15, fontWeight: 700, whiteSpace: 'nowrap', width: '100%',
+    fontSize: small ? 13 : 15, fontWeight: 500, whiteSpace: 'nowrap', width: '100%',
   };
 }
 

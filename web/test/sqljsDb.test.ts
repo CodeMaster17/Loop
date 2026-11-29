@@ -29,10 +29,10 @@ describe('sql.js Db', () => {
   it('starts onboarding picks as ADDED and keeps ADD changes', async () => {
     const { db } = await freshDb();
     await migrate(db);
-    await seedIfEmpty(db, { prefs: { menu: { breakfast: ['Poha'], lunch: [], snacks: [], dinner: [] } } });
-    const poha = (await listDishes(db)).find((d) => d.name === 'Poha');
-    expect(poha?.active).toBe(true);
-    await setDishActive(db, poha!.id, false);
+    await seedIfEmpty(db, { prefs: { menu: { breakfast: ['Upma'], lunch: [], snacks: [], dinner: [] } } });
+    const upma = (await listDishes(db)).find((d) => d.name === 'Upma');
+    expect(upma?.active).toBe(true);
+    await setDishActive(db, upma!.id, false);
     expect((await listDishes(db, { activeOnly: true })).length).toBe(0);
   });
 

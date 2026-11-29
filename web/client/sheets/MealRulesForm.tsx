@@ -26,7 +26,7 @@ export function MealRulesForm() {
 
   return (
     <section style={{ marginTop: 18, border: `1px solid ${c.line}`, borderRadius: 12, padding: 14 }}>
-      <h3 style={{ color: c.ink, fontWeight: 700, fontSize: 14.5 }}>Your plan</h3>
+      <h3 style={{ color: c.ink, fontWeight: 500, fontSize: 14.5 }}>Your plan</h3>
       <p style={{ color: c.inkSoft, fontSize: 12.5, marginTop: 2 }}>
         {current ? `Using “${current.name}”.` : 'Paste your training and meal plan so Rasoi follows it. It stays on this device.'}
       </p>
@@ -51,8 +51,8 @@ export function MealRulesForm() {
         {editing
           ? <Btn label="Use this plan" kind="primary" size="sm" onPress={use} />
           : <Btn label={current ? 'Replace plan' : 'Add your plan'} size="sm" onPress={() => setEditing(true)} />}
-        {editing ? <button type="button" onClick={() => { setEditing(false); setError(null); setText(''); }} style={{ color: c.inkSoft, fontSize: 13, fontWeight: 600, padding: 4 }}>Cancel</button> : null}
-        {current && !editing ? <button type="button" onClick={remove} style={{ color: c.nonVeg, fontSize: 13, fontWeight: 600, padding: 4 }}>Remove</button> : null}
+        {editing ? <button type="button" onClick={() => { setEditing(false); setError(null); setText(''); }} style={{ color: c.inkSoft, fontSize: 13, fontWeight: 400, padding: 4 }}>Cancel</button> : null}
+        {current && !editing ? <button type="button" onClick={remove} style={{ color: c.nonVeg, fontSize: 13, fontWeight: 400, padding: 4 }}>Remove</button> : null}
       </div>
     </section>
   );

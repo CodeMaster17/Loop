@@ -28,8 +28,8 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
   const [reminder, setReminderState] = useState<boolean>(s.reminder);
 
   const field: React.CSSProperties = { width: '100%', border: `1px solid ${c.line}`, background: c.surface2, color: c.ink, borderRadius: 11, padding: '12px 13px', fontSize: 15 };
-  const lbl: React.CSSProperties = { display: 'block', color: c.inkSoft, fontSize: 12, fontWeight: 600, marginBottom: 6, marginTop: 14 };
-  const pick = (on: boolean): React.CSSProperties => ({ flex: 1, padding: '10px 0', borderRadius: 8, border: `1px solid ${on ? 'transparent' : c.line}`, background: on ? c.brand : c.surface2, textAlign: 'center', color: on ? c.white : c.inkSoft, fontWeight: 600, fontSize: 13 });
+  const lbl: React.CSSProperties = { display: 'block', color: c.inkSoft, fontSize: 12, fontWeight: 400, marginBottom: 6, marginTop: 14 };
+  const pick = (on: boolean): React.CSSProperties => ({ flex: 1, padding: '10px 0', borderRadius: 8, border: `1px solid ${on ? 'transparent' : c.line}`, background: on ? c.brand : c.surface2, textAlign: 'center', color: on ? c.white : c.inkSoft, fontWeight: 400, fontSize: 13 });
   // Web push only reaches iPhones when Rasoi is on the Home Screen (iOS 16.4+), and only
   // when the server has reminders set up.
   const [serverReady, setServerReady] = useState<boolean | null>(null);
@@ -42,7 +42,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <h2 style={{ color: c.ink, fontWeight: 700, fontSize: 18 }}>Setup</h2>
+      <h2 style={{ color: c.ink, fontWeight: 500, fontSize: 18 }}>Setup</h2>
       <p style={{ color: c.inkSoft, fontSize: 13, marginTop: 4 }}>Saved on this device only.</p>
 
       <label style={lbl} htmlFor="cook-name">{"Cook's name"}</label>
@@ -73,7 +73,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         style={{ display: 'flex', width: '100%', alignItems: 'center', marginTop: 16, justifyContent: 'space-between', gap: 12 }}
       >
         <span style={{ flex: 1 }}>
-          <span style={{ display: 'block', color: c.ink, fontWeight: 600, fontSize: 14 }}>Daily 8am reminder</span>
+          <span style={{ display: 'block', color: c.ink, fontWeight: 400, fontSize: 14 }}>Daily 8am reminder</span>
           <span style={{ display: 'block', color: c.inkFaint, fontSize: 12, marginTop: 2 }}>Nudge to send the menu</span>
           {pushHint ? <span style={{ display: 'block', color: c.brandInk, fontSize: 11.5, marginTop: 4 }}>{pushHint}</span> : null}
         </span>

@@ -6,7 +6,7 @@ import { defaultPrefs, seedDayFromPrefs } from '../../lib/prefs';
 import { followRules } from '../../lib/replan';
 import { setAddedDishNames } from '../../lib/rotation';
 import { buildCookMessage } from '../cookMessage';
-import { applyDayRules, isAvoided, type MealRules, parseMealRules, weekdayOf } from '../mealRules';
+import { applyDayRules, isAvoided, type MealRules, parseMealRules, sessionFor, weekdayOf } from '../mealRules';
 
 // Made-up rules, not anyone's real plan.
 const SAMPLE = {
@@ -34,7 +34,7 @@ const read = (o: unknown): MealRules => {
 };
 const err = (o: unknown) => { const r = parseMealRules(typeof o === 'string' ? o : JSON.stringify(o)); return 'error' in r ? r.error : null; };
 const meal = (name: string, p: number, i: string[] = []): Meal => ({ name, p, v: true, i });
-const DAY: Record<Slot, Meal> = { breakfast: meal('Poha', 8), lunch: meal('Lemon Rice', 10), dinner: meal('Uttapam', 10) };
+const DAY: Record<Slot, Meal> = { breakfast: meal('Upma', 8), lunch: meal('Lemon Rice', 10), dinner: meal('Uttapam', 10) };
 const MON = '2026-11-30';
 const TUE = '2026-12-01';
 
@@ -157,4 +157,20 @@ it('cook message lists what to add, without changing messages that have no plan'
   expect(m).toContain('Snack: Roasted chana');
   expect(m.some((l) => l.startsWith('Before gym'))).toBe(false);
   expect(buildCookMessage({ ...input, add: {} })).toBe(buildCookMessage(input));
+});
+
+it('leaves removed dishes out of a plan that was pasted before they were removed', () => {
+  const old = read({ ...SAMPLE, preGym: { dayTypes: ['hard'], options: [{ name: 'Small bowl of poha', protein: 4, items: ['poha'] }] } });
+  expect(applyDayRules(old, MON, DAY).add.preGym).toEqual([]);
+});
+
+it('shows the workout planned for the day, not when another type was chosen', () => {
+  const r = read({ ...SAMPLE, sessions: { mon: 'Sample lift' } });
+  expect(sessionFor(r, MON, 'hard')).toBe('Sample lift');
+  expect(sessionFor(r, MON, 'easy')).toBeUndefined();
+  expect(sessionFor(r, TUE, 'easy')).toBeUndefined();
+  const saved = JSON.parse(JSON.stringify(read(SAMPLE))); // a plan saved before workouts existed
+  delete saved.sessions;
+  expect(sessionFor(saved, MON, 'hard')).toBeUndefined();
+  expect(err({ ...SAMPLE, dayTypes: { ...SAMPLE.dayTypes, hard: { ...SAMPLE.dayTypes.hard, mealAfter: 'tea' } } })).toMatch(/mealAfter/);
 });

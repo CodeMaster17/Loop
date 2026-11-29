@@ -10,6 +10,8 @@ import { useStore } from '../../shared/src/store';
 import type { DayPlan, Slot } from '../../shared/src/types';
 import { DayRulesCard } from '../components/DayRulesCard';
 import { MealPhotoCard } from '../components/MealPhotoCard';
+import { mealFibre, sumFibre } from '../../shared/src/lib/nutrition';
+import { NutritionBar } from '../components/NutritionBar';
 import { useMemo } from 'react';
 import { Btn } from '../components/ui';
 
@@ -35,27 +37,29 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
   );
   const avg = averageProtein(days.map((d) => byDay[d.key]?.protein ?? dayProtein(store.plan[d.key])));
 
+  const fibreOf = (key: string) => sumFibre([
+    ...SLOTS.map((s) => mealFibre(store.plan[key][s.slot], byDay[key]?.add[s.slot])),
+    mealFibre(null, byDay[key]?.add.snack),
+    mealFibre(null, byDay[key]?.add.preGym),
+  ]);
+  const avgFibre = averageProtein(days.map((d) => fibreOf(d.key).grams));
+
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: `0 ${GUTTER}px` }}>
-        <h2 style={{ color: p.ink, fontSize: 22, fontWeight: 700 }}>This week</h2>
-        <span style={{ color: p.inkSoft, fontSize: 13 }}>{`~${avg} g protein / day`}</span>
+        <h2 style={{ color: p.ink, fontSize: 22, fontWeight: 500 }}>This week</h2>
+        <span style={{ color: p.inkSoft, fontSize: 12 }}>{`~${avg} g protein · ~${avgFibre} g fibre / day`}</span>
       </div>
 
       {days.map((d) => {
         const plan = store.plan[d.key] as DayPlan;
         const dr = byDay[d.key];
         const total = dr?.protein ?? dayProtein(plan);
-        const goal = dr ? `${dr.type.protein[0]}–${dr.type.protein[1]}` : `${target}`;
-        const met = total >= (dr ? dr.type.protein[0] : target);
         return (
           <section key={d.key} style={{ marginTop: 22 }}>
             <div style={{ display: 'flex', alignItems: 'center', padding: `0 ${GUTTER}px`, marginBottom: 10, gap: 8 }}>
-              <span style={{ color: d.isToday ? p.brand : p.ink, fontSize: 18, fontWeight: 700 }}>{d.label}</span>
+              <span style={{ color: d.isToday ? p.brand : p.ink, fontSize: 18, fontWeight: 500 }}>{d.label}</span>
               <span style={{ color: p.inkFaint, fontSize: 13, flex: 1 }}>{d.sub}</span>
-              <span style={{ background: met ? p.vegSoft : p.brandSoft, borderRadius: 99, padding: '3px 9px', color: met ? p.vegDeep : p.brandInk, fontSize: 12, fontWeight: 700 }}>
-                {`${total}/${goal} g`}
-              </span>
               <Btn kind="wa" size="sm" icon="logo-whatsapp" label="Send" onPress={() => onSend(d.key)} />
             </div>
 
@@ -70,7 +74,8 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
                 />
               ))}
             </div>
-            {rules && dr ? <DayRulesCard dateKey={d.key} rules={rules} day={dr} /> : null}
+            <NutritionBar protein={total} proteinGoal={dr ? dr.type.protein : target} fibre={fibreOf(d.key)} fibreGoal={dr?.type.fibre} />
+            {rules && dr ? <DayRulesCard dateKey={d.key} rules={rules} day={dr} plan={plan} /> : null}
           </section>
         );
       })}

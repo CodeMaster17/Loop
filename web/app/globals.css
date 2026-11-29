@@ -23,6 +23,7 @@ button { font-family: inherit; color: inherit; background: none; border: 0; padd
 a { color: inherit; text-decoration: none; }
 img { display: block; -webkit-touch-callout: none; -webkit-user-drag: none; }
 p, h1, h2, h3 { margin: 0; }
+h1, h2, h3 { font-weight: 500; }
 
 .boot { height: 100dvh; background: var(--bg); }
 

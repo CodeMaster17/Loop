@@ -11,12 +11,12 @@ export function WelcomeStep({ onStart }: { onStart: () => void }) {
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingBottom: 30 }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 40 }}>
         <div style={{ width: 88, height: 88, borderRadius: 26, background: c.brand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46 }}>🍛</div>
-        <h1 style={{ color: c.ink, fontSize: 30, fontWeight: 800, letterSpacing: -0.5, marginTop: 20 }}>Rasoi</h1>
+        <h1 style={{ color: c.ink, fontSize: 30, fontWeight: 600, letterSpacing: -0.5, marginTop: 20 }}>Rasoi</h1>
         <p style={{ color: c.inkSoft, fontSize: 15, marginTop: 8, textAlign: 'center', lineHeight: '21px', whiteSpace: 'pre-line' }}>
           {"Your week's meals, planned for you\nand sent straight to your cook."}
         </p>
       </div>
-      <button type="button" className="press" onClick={onStart} style={{ background: c.brand, padding: '16px 0', borderRadius: 12, textAlign: 'center', color: c.white, fontSize: 16, fontWeight: 700 }}>
+      <button type="button" className="press" onClick={onStart} style={{ background: c.brand, padding: '16px 0', borderRadius: 12, textAlign: 'center', color: c.white, fontSize: 16, fontWeight: 500 }}>
         Get started
       </button>
       <p style={{ color: c.inkFaint, fontSize: 12, textAlign: 'center', marginTop: 8 }}>Saved on this device only — no account needed.</p>
@@ -87,9 +87,9 @@ export function MenuStep({ cuisines, menu, onToggle }: {
               style={{ position: 'relative', flex: 1, padding: '9px 0', borderRadius: 11, display: 'flex', flexDirection: 'column', alignItems: 'center', background: active ? c.brand : c.surface, border: `1px solid ${active ? 'transparent' : c.line}` }}
             >
               <span style={{ fontSize: 16 }}>{t.emoji}</span>
-              <span style={{ color: active ? c.white : c.inkSoft, fontSize: 10, fontWeight: 700, marginTop: 2 }}>{t.label}</span>
+              <span style={{ color: active ? c.white : c.inkSoft, fontSize: 10, fontWeight: 500, marginTop: 2 }}>{t.label}</span>
               {picked > 0 ? (
-                <span style={{ position: 'absolute', top: 4, right: 6, background: active ? c.white : c.brand, borderRadius: 99, minWidth: 15, height: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px', color: active ? c.brand : c.white, fontSize: 9, fontWeight: 800 }}>
+                <span style={{ position: 'absolute', top: 4, right: 6, background: active ? c.white : c.brand, borderRadius: 99, minWidth: 15, height: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 3px', color: active ? c.brand : c.white, fontSize: 9, fontWeight: 600 }}>
                   {picked}
                 </span>
               ) : null}
@@ -127,13 +127,13 @@ export function ReviewStep({ menu }: { menu: Prefs['menu'] }) {
         const items = menu[t.slot];
         return (
           <div key={t.slot} style={{ background: c.surface, border: `1px solid ${c.line}`, borderRadius: 14, padding: 14 }}>
-            <p style={{ color: c.ink, fontSize: 14.5, fontWeight: 700, marginBottom: items.length ? 8 : 0 }}>{`${t.emoji}  ${t.label}`}</p>
+            <p style={{ color: c.ink, fontSize: 14.5, fontWeight: 500, marginBottom: items.length ? 8 : 0 }}>{`${t.emoji}  ${t.label}`}</p>
             {items.length === 0 ? (
               <p style={{ color: c.inkFaint, fontSize: 13 }}>Skipped</p>
             ) : (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {items.map((name) => (
-                  <span key={name} style={{ background: c.vegSoft, borderRadius: 99, padding: '5px 10px', color: c.vegDeep, fontSize: 12.5, fontWeight: 600 }}>{name}</span>
+                  <span key={name} style={{ background: c.vegSoft, borderRadius: 99, padding: '5px 10px', color: c.vegDeep, fontSize: 12.5, fontWeight: 400 }}>{name}</span>
                 ))}
               </div>
             )}
@@ -152,7 +152,7 @@ export function KitchenStep({ pantry, onToggle }: { pantry: Record<string, boole
 
   return (
     <div>
-      <p style={{ color: c.brandInk, fontSize: 12.5, fontWeight: 600, marginBottom: 14 }}>✓ {have} items already in your kitchen</p>
+      <p style={{ color: c.brandInk, fontSize: 12.5, fontWeight: 400, marginBottom: 14 }}>✓ {have} items already in your kitchen</p>
       <KitchenSection pantry={pantry} onToggle={onToggle} title="Staples" hint="Usually always stocked — leave ticked, untick if you're out." items={staples} />
       <KitchenSection pantry={pantry} onToggle={onToggle} title="Fresh / perishable" hint="Tick anything you already have at home." items={perishables} />
     </div>
@@ -168,7 +168,7 @@ function KitchenSection({ title, hint, items, pantry, onToggle }: {
 }) {
   return (
     <div style={{ marginBottom: 20 }}>
-      <p style={{ color: c.ink, fontSize: 14.5, fontWeight: 700 }}>{title}</p>
+      <p style={{ color: c.ink, fontSize: 14.5, fontWeight: 500 }}>{title}</p>
       <p style={{ color: c.inkFaint, fontSize: 12, marginTop: 2, marginBottom: 10 }}>{hint}</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {items.map((k) => <SelectPill key={k.name} label={k.name} selected={!!pantry[k.name]} onPress={() => onToggle(k.name)} />)}

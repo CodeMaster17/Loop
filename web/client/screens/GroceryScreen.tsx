@@ -25,7 +25,7 @@ export function GroceryScreen({ onSendGrocery }: { onSendGrocery: () => void }) 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <h2 style={{ color: p.ink, fontSize: 22, fontWeight: 700 }}>Groceries</h2>
+        <h2 style={{ color: p.ink, fontSize: 22, fontWeight: 500 }}>Groceries</h2>
         <span style={{ color: p.inkSoft, fontSize: 13 }}>{`${left} of ${byUse.length} left`}</span>
       </div>
       <p style={{ color: p.inkFaint, fontSize: 12.5, marginTop: 2 }}>For the next 7 days of meals</p>
@@ -47,7 +47,7 @@ function Group({ title, sub, items, uses }: { title: string; sub: string; items:
   return (
     <section style={{ marginTop: 22 }}>
       <div style={{ marginBottom: 10 }}>
-        <h3 style={{ color: p.ink, fontSize: 17, fontWeight: 700 }}>{`${title} (${items.length})`}</h3>
+        <h3 style={{ color: p.ink, fontSize: 17, fontWeight: 500 }}>{`${title} (${items.length})`}</h3>
         <p style={{ color: p.inkFaint, fontSize: 12 }}>{sub}</p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: GAP }}>
@@ -81,7 +81,7 @@ function GroceryTile({ item, uses }: { item: string; uses: number }) {
         ) : (
           <div style={{ width: '58%', aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>🛒</div>
         )}
-        <span className="clamp2" style={{ color: p.ink, fontSize: 12.5, fontWeight: 600, marginTop: 6, textAlign: 'center', textDecoration: done ? 'line-through' : 'none', lineHeight: '17px' }}>
+        <span className="clamp2" style={{ color: p.ink, fontSize: 12.5, fontWeight: 400, marginTop: 6, textAlign: 'center', textDecoration: done ? 'line-through' : 'none', lineHeight: '17px' }}>
           {titleCase(item)}
         </span>
         <span style={{ color: p.inkFaint, fontSize: 11, marginTop: 1 }}>{uses === 1 ? '1 meal' : `${uses} meals`}</span>

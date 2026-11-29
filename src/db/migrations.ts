@@ -170,7 +170,10 @@ UPDATE dishes SET active = 0
 WHERE lower(name) LIKE '%paratha%' OR lower(name) LIKE '%parantha%' OR lower(name) LIKE '%dalma%';
 `;
 
-export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5];
+// v6: poha dishes too, the same way.
+const V6 = `UPDATE dishes SET active = 0 WHERE lower(name) LIKE '%poha%';`;
+
+export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6];
 
 /** Bring the database up to the latest schema. Returns the resulting version. */
 export async function migrate(db: Db): Promise<number> {

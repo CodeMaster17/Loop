@@ -44,9 +44,9 @@ function fakeUnsplash(byQuery: Record<string, string[]>, startRemaining = 50) {
 
 describe('fillMissingPhotos', () => {
   it('saves matching photos, pings the download endpoint, and skips non-matches', async () => {
-    const db = await dbWith(['Poha with peanuts', 'Moong Dal Chilla (2)']);
+    const db = await dbWith(['Masala Oats', 'Moong Dal Chilla (2)']);
     const u = fakeUnsplash({
-      'poha with peanuts': ['sliced bread', 'A metal plate of yellow poha with peanuts'],
+      'masala oats': ['sliced bread', 'A metal plate of yellow masala oats'],
       'moong dal cheela': ['a pile of corn'],
     });
     let updates = 0;
@@ -57,10 +57,10 @@ describe('fillMissingPhotos', () => {
 
     expect(r).toEqual({ checked: 2, found: 1, stoppedForLimit: false });
     expect(updates).toBe(1);
-    expect(u.calls.filter((c) => c.includes('/download'))).toEqual(['https://api.unsplash.com/photos/poha with peanuts-1/download']);
+    expect(u.calls.filter((c) => c.includes('/download'))).toEqual(['https://api.unsplash.com/photos/masala oats-1/download']);
     const photos = await photosByDishName(db);
-    expect(photos['poha with peanuts'].url).toBe('https://img/poha with peanuts-1/small');
-    expect(photos['poha with peanuts'].authorUrl).toContain('utm_source=rasoi');
+    expect(photos['masala oats'].url).toBe('https://img/masala oats-1/small');
+    expect(photos['masala oats'].authorUrl).toContain('utm_source=rasoi');
     expect(Object.keys(photos)).toHaveLength(1);
   });
 
@@ -74,9 +74,9 @@ describe('fillMissingPhotos', () => {
   });
 
   it('stops before using up the hourly limit', async () => {
-    const db = await dbWith(['Poha with peanuts', 'Upma', 'Dal Tadka']);
+    const db = await dbWith(['Masala Oats', 'Upma', 'Dal Tadka']);
     const u = fakeUnsplash({
-      'poha with peanuts': ['poha with peanuts'],
+      'masala oats': ['masala oats'],
       upma: ['a bowl of upma'],
       'dal tadka': ['yellow dal'],
     }, 9);
@@ -104,8 +104,8 @@ describe('fillMissingPhotos', () => {
 
 it('searches Unsplash even for dishes with a bundled photo, unless told to skip them', async () => {
   const fetchImpl: FetchLike = async () => ({ ok: true, status: 200, headers: { get: () => '40' }, json: async () => ({ results: [] }) });
-  const db1 = await dbWith(['Poha with peanuts']);
+  const db1 = await dbWith(['Masala Oats']);
   expect((await fillMissingPhotos(db1, { key: 'k', pauseMs: 0, fetchImpl, now: () => NOW })).checked).toBe(1);
-  const db2 = await dbWith(['Poha with peanuts']);
+  const db2 = await dbWith(['Masala Oats']);
   expect((await fillMissingPhotos(db2, { key: 'k', pauseMs: 0, skipBundled: true, fetchImpl, now: () => NOW })).checked).toBe(0);
 });
