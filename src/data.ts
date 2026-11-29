@@ -24,6 +24,7 @@ export const LIB: LibMeal[] = [
   { t: 'lunch', n: 'Kadhi + Rice', name: 'Kadhi + Rice', p: 11, v: true, i: ['besan', 'curd', 'rice', 'onion'] },
   { t: 'lunch', n: 'Chicken Curry + 2 Roti', name: 'Chicken Curry + 2 Roti', p: 34, v: false, i: ['chicken', 'atta', 'onion', 'tomato', 'curd'] },
   { t: 'lunch', n: 'Egg Curry + Rice', name: 'Egg Curry + Rice', p: 22, v: false, i: ['eggs', 'rice', 'onion', 'tomato'] },
+  { t: 'lunch', n: 'Egg Curry Masala (3 eggs) + Rice', name: 'Egg Curry Masala (3 eggs) + Rice', p: 24, v: false, i: ['eggs', 'rice', 'onion', 'tomato'] },
   { t: 'lunch', n: 'Fish Curry + Rice', name: 'Fish Curry + Rice', p: 30, v: false, i: ['fish', 'rice', 'onion', 'tomato', 'coconut'] },
   // Dinner
   { t: 'dinner', n: 'Palak Paneer + 2 Roti', name: 'Palak Paneer + 2 Roti', p: 21, v: true, i: ['paneer', 'spinach', 'atta', 'onion'] },
@@ -36,6 +37,7 @@ export const LIB: LibMeal[] = [
   { t: 'dinner', n: 'Paneer Tikka + 2 Roti', name: 'Paneer Tikka + 2 Roti', p: 25, v: true, i: ['paneer', 'curd', 'capsicum', 'atta'] },
   { t: 'dinner', n: 'Veg Pulao + Raita', name: 'Veg Pulao + Raita', p: 11, v: true, i: ['rice', 'mixed vegetables', 'curd', 'peas'] },
   { t: 'dinner', n: 'Grilled Chicken + Salad', name: 'Grilled Chicken + Salad', p: 36, v: false, i: ['chicken', 'curd', 'cucumber', 'lemon'] },
+  { t: 'dinner', n: 'Egg Curry Masala (3 eggs) + Rice', name: 'Egg Curry Masala (3 eggs) + Rice', p: 24, v: false, i: ['eggs', 'rice', 'onion', 'tomato'] },
   { t: 'dinner', n: 'Methi Chicken + 2 Roti', name: 'Methi Chicken + 2 Roti', p: 33, v: false, i: ['chicken', 'fenugreek', 'atta', 'onion'] },
 ];
 

@@ -216,7 +216,19 @@ WHERE d.name = 'Bhindi Bhujiya + 2 Roti';
 UPDATE dishes SET active = 0 WHERE lower(name) LIKE '%bedmi puri%';
 `;
 
-export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10];
+// v11: add Egg Curry Masala (3 eggs) + Rice for lunch and dinner, ADDED under the same condition as v10.
+const V11 = `
+INSERT INTO dishes (name, slots, veg, protein_g, active)
+SELECT 'Egg Curry Masala (3 eggs) + Rice', 6, 0, 24,
+  EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 2) != 0)
+  AND EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 4) != 0)
+WHERE EXISTS (SELECT 1 FROM dishes) AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Egg Curry Masala (3 eggs) + Rice');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('eggs', 'rice', 'onion', 'tomato')
+WHERE d.name = 'Egg Curry Masala (3 eggs) + Rice';
+`;
+
+export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11];
 
 /** Bring the database up to the latest schema. Returns the resulting version. */
 export async function migrate(db: Db): Promise<number> {

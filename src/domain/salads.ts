@@ -11,7 +11,6 @@ export interface SaladType {
 }
 
 export const SALADS: SaladType[] = [
-  { name: 'Kachumber salad', icon: 'chopped-vegetables', protein: 1, fibre: 2, items: ['cucumber', 'tomato', 'onion', 'lemon'] },
   { name: 'Cucumber carrot salad', icon: 'cucumber', protein: 1, fibre: 2, items: ['cucumber', 'carrot', 'lemon'] },
   { name: 'Sprouts salad', icon: 'sprout', protein: 4, fibre: 3, items: ['moong sprouts', 'onion', 'tomato', 'lemon'] },
   { name: 'Onion lemon salad', icon: 'onion', protein: 1, fibre: 1, items: ['onion', 'lemon', 'green chili'] },
