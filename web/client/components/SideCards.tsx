@@ -3,6 +3,7 @@
 import { GROCERY_ICON_IMAGES } from '../../shared/src/design/groceryIconImages';
 import { palette as p } from '../../shared/src/design/palette';
 import { type AddSlot, type Portion, SHAKE } from '../../shared/src/domain/mealRules';
+import { madeKey } from '../../shared/src/domain/made';
 import { SALADS } from '../../shared/src/domain/salads';
 import { useStore } from '../../shared/src/store';
 import { imageUrl } from '../image';
@@ -29,15 +30,16 @@ function Shaker() {
   );
 }
 
-export function SideCards({ dateKey, add }: { dateKey: string; add: Record<AddSlot, Portion[]> }) {
-  const { nextSalad } = useStore();
+export function SideCards({ dateKey, add, onPickSalad }: { dateKey: string; add: Record<AddSlot, Portion[]>; onPickSalad: (slot: 'lunch' | 'dinner') => void }) {
+  const { store } = useStore();
   const shake = add.breakfast.find((x) => x.name === SHAKE);
   const salad = (slot: 'lunch' | 'dinner') => {
     const type = SALADS.find((t) => add[slot].some((x) => x.name === t.name));
     if (!type) return <div />;
+    const made = !!store.made?.[madeKey(dateKey, slot)]; // already eaten: can't be changed
     return (
-      <button type="button" className="press" data-testid="salad" aria-label={`${type.name} with ${slot}. Tap to change`} onClick={() => nextSalad(dateKey, slot)} style={card}>
-        <span style={{ position: 'absolute', top: 6, right: 6 }}><Icon name="shuffle" size={12} color={p.inkFaint} /></span>
+      <button type="button" className="press" data-testid="salad" aria-label={made ? `${type.name} with ${slot}` : `${type.name} with ${slot}. Tap to change`} disabled={made} onClick={() => onPickSalad(slot)} style={card}>
+        <span style={{ position: 'absolute', top: 6, right: 6 }}><Icon name={made ? 'checkmark' : 'swap'} size={12} color={made ? p.veg : p.inkFaint} /></span>
         <img src={imageUrl(GROCERY_ICON_IMAGES[type.icon])} alt="" style={{ width: 44, height: 44, objectFit: 'contain' }} />
         <span className="clamp2" style={{ ...nameStyle, WebkitLineClamp: 3 }}>{type.name}</span>
         <span style={sub}>{`${type.protein}g · ~${type.fibre}g fibre`}</span>

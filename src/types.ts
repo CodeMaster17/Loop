@@ -1,5 +1,6 @@
 // Shared domain types for Rasoi.
 
+import type { MadeMeal } from './domain/made';
 import type { MealRules } from './domain/mealRules';
 
 export type Slot = 'breakfast' | 'lunch' | 'dinner';
@@ -92,6 +93,8 @@ export interface Store {
   mealRules?: MealRules;
   /** date key -> type of day, when it differs from the weekly plan. */
   dayTypes?: Record<string, string>;
+  /** "date|meal" -> what was used, for meals ticked as made (see domain/made.ts). */
+  made?: Record<string, MadeMeal>;
   /** "date|meal" -> how many times you changed that meal's salad. */
   saladPicks?: Record<string, number>;
 }

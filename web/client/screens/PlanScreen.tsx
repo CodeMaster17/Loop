@@ -2,6 +2,9 @@
 // (breakfast, lunch, dinner) with the day's protein against your target and a
 // button to send that day's menu to the cook.
 import { palette as p } from '../../shared/src/design/palette';
+import { soakTasks } from '../../shared/src/domain/soak';
+import { SoakBanner } from '../components/SoakBanner';
+import { madeKey, shiftKey } from '../../shared/src/domain/made';
 import { averageProtein, planDays } from '../../shared/src/domain/planDays';
 import { useDishPhotos } from '../../shared/src/hooks/useDishPhotos';
 import { dailyOf, dayAdds, dayRules, proteinGoal } from '../../shared/src/lib/activeRules';
@@ -12,7 +15,9 @@ import { SideCards } from '../components/SideCards';
 import { DayRulesCard } from '../components/DayRulesCard';
 import { MealPhotoCard } from '../components/MealPhotoCard';
 import { fibreText, mealFibre, sumFibre } from '../../shared/src/lib/nutrition';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { SALADS } from '../../shared/src/domain/salads';
+import { type PickCtx, PickSheet } from '../sheets/PickSheet';
 import { Btn } from '../components/ui';
 
 const GUTTER = 18;
@@ -24,7 +29,8 @@ const SLOTS: { slot: Slot; label: 'BREAKFAST' | 'LUNCH' | 'DINNER' }[] = [
 ];
 
 export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
-  const { store, swapAt, planWeek } = useStore();
+  const [pick, setPick] = useState<PickCtx | null>(null);
+  const { store, planWeek, toggleMade } = useStore();
   const photos = useDishPhotos();
   const target = proteinGoal(store.settings);
 
@@ -83,11 +89,18 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
                   slotLabel={s.label}
                   meal={plan[s.slot]}
                   photo={photos[plan[s.slot].name.toLowerCase()]}
-                  onSwap={() => swapAt(d.key, s.slot)}
+                  onChange={() => setPick({ key: d.key, slot: s.slot, kind: 'meal', current: plan[s.slot].name })}
+                  made={!!store.made?.[madeKey(d.key, s.slot)]}
+                  onMade={d.isToday ? () => toggleMade(d.key, s.slot) : undefined}
                 />
               ))}
             </div>
-            <SideCards dateKey={d.key} add={dr?.add ?? dayAdds(d.key, plan)} />
+            <SoakBanner when={d.isToday ? 'Tonight' : `${d.label} night`} strong={d.isToday} tasks={soakTasks(store.plan[shiftKey(d.key, 1)])} />
+            <SideCards
+              dateKey={d.key}
+              add={dr?.add ?? dayAdds(d.key, plan)}
+              onPickSalad={(slot) => setPick({ key: d.key, slot, kind: 'salad', current: (dr?.add ?? dayAdds(d.key, plan))[slot].find((x) => SALADS.some((t) => t.name === x.name))?.name ?? '' })}
+            />
             {rules && dr ? <DayRulesCard dateKey={d.key} rules={rules} day={dr} /> : null}
           </section>
         );
@@ -96,6 +109,8 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
       <div style={{ padding: `0 ${GUTTER}px`, marginTop: 26 }}>
         <Btn label="Re-plan the whole week" kind="primary" icon="shuffle" onPress={planWeek} />
       </div>
+
+      <PickSheet ctx={pick} onClose={() => setPick(null)} />
 
       <p style={{ color: p.inkWhisper, fontSize: 10.5, textAlign: 'center', marginTop: 28 }}>
         Food photos from Unsplash and Wikimedia Commons · credited on the Menu card

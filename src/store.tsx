@@ -8,11 +8,12 @@ import { addDays, dkey } from './lib/date';
 import { cancelReminder, scheduleDailyReminder } from './lib/notifications';
 import { pick, recentNames, seedDay } from './lib/plan';
 import { defaultPrefs, seedDayFromPrefs } from './lib/prefs';
-import { dailyOf, setActiveDaily, setActiveRules } from './lib/activeRules';
+import { dailyOf, dayAdds, setActiveDaily, setActiveRules } from './lib/activeRules';
 import { followRules, PLAN_VERSION, upgradePlan, upgradeTarget } from './lib/replan';
 import type { MealRules } from './domain/mealRules';
-import { saladKey } from './domain/salads';
-import type { DayPlan, Lang, Prefs, Recipe, Settings, Slot, Store } from './types';
+import { canTick, MADE_SLOTS, madeKey, snapshot } from './domain/made';
+import { saladKey, SALADS } from './domain/salads';
+import type { DayPlan, Lang, Meal, Prefs, Recipe, Settings, Slot, Store } from './types';
 
 const KEY = 'rasoiPlanner.v1';
 
@@ -52,8 +53,12 @@ export interface StoreApi {
   setMealRules: (rules: MealRules | null) => void;
   /** Say what type of day a date is, or null to follow the weekly plan. */
   setDayType: (key: string, type: string | null) => void;
-  /** Change one meal's side salad to the next type. */
-  nextSalad: (key: string, slot: 'lunch' | 'dinner') => void;
+  /** Put the dish you chose in a meal. */
+  setMeal: (key: string, slot: Slot, meal: Meal) => void;
+  /** Choose the side salad for one meal, by name. */
+  setSalad: (key: string, slot: 'lunch' | 'dinner', name: string) => void;
+  /** Tick (or untick) a meal as made. Only for today and earlier. */
+  toggleMade: (key: string, slot: Slot) => void;
 }
 
 const StoreContext = createContext<StoreApi | null>(null);
@@ -140,7 +145,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
     }),
     swapAt: (key, slot) => commit((n) => {
       const day = n.plan[key];
-      if (!day) return;
+      if (!day || n.made?.[madeKey(key, slot)]) return;
       day[slot] = pick(slot, n.settings.diet, [day[slot].name], key);
       n.seeded = false;
     }),
@@ -152,7 +157,10 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
       const today = new Date();
       for (let i = 0; i < 7; i++) {
         const k = dkey(addDays(today, i));
+        const before = n.plan[k];
         n.plan[k] = seedDay(n.settings.diet, recentNames(n.plan), k);
+        // Meals already made stay.
+        if (before) MADE_SLOTS.forEach((s) => { if (n.made?.[madeKey(k, s)]) n.plan[k][s] = before[s]; });
       }
       n.seeded = false;
     }),
@@ -196,11 +204,40 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
         followRules(n);
       });
     },
-    nextSalad: (key, slot) => {
+    toggleMade: (key, slot) => {
+      if (!canTick(key, dkey(new Date())) || !store.plan[key]) return;
+      const day = store.plan[key];
+      const add = dayAdds(key, day);
+      // The pre-gym bite counts with breakfast and the snack with dinner.
+      const used = [...add[slot], ...(slot === 'breakfast' ? add.preGym : slot === 'dinner' ? add.snack : [])];
+      const snap = snapshot(day[slot], used);
+      commit((n) => {
+        const k = madeKey(key, slot);
+        const made = { ...n.made };
+        if (made[k]) delete made[k]; else made[k] = snap;
+        n.made = made;
+      });
+    },
+    setMeal: (key, slot, meal) => commit((n) => {
+      if (!n.plan[key] || n.made?.[madeKey(key, slot)]) return;
+      n.plan[key][slot] = { name: meal.name, p: meal.p, v: meal.v, i: meal.i.slice() };
+      n.seeded = false;
+    }),
+    setSalad: (key, slot, name) => {
+      const day = store.plan[key];
+      if (!day || store.made?.[madeKey(key, slot)]) return;
       const k = saladKey(key, slot);
-      const next = { ...store.saladPicks, [k]: (store.saladPicks?.[k] ?? 0) + 1 };
-      setActiveDaily({ ...dailyOf(store.settings), saladPicks: next });
-      commit((n) => { n.saladPicks = next; });
+      const applyPicks = (saladPicks: Record<string, number> | undefined) => setActiveDaily({ ...dailyOf(store.settings), saladPicks });
+      // The salad is kept as a number of steps from the day's own; find the one that gives this name.
+      for (let step = 0; step < SALADS.length; step++) {
+        const next = { ...store.saladPicks, [k]: step };
+        applyPicks(next);
+        if (dayAdds(key, day)[slot].some((x) => x.name === name)) {
+          commit((n) => { n.saladPicks = next; });
+          return;
+        }
+      }
+      applyPicks(store.saladPicks);
     },
     setDayType: (key, type) => {
       const next = { ...store.dayTypes };

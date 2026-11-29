@@ -17,6 +17,8 @@ export interface CookMessageInput {
   /** lowercase dish name -> YouTube link */
   videos: Record<string, string>;
   emoji: boolean;
+  /** What to put in water that night, for the next day's meals. */
+  soak?: { slot: 'breakfast' | 'lunch' | 'dinner'; items: string[] }[];
   /** Foods to add (from your meal rules), by meal. */
   add?: Partial<Record<'breakfast' | 'lunch' | 'dinner' | 'snack' | 'preGym', string[]>>;
 }
@@ -43,6 +45,24 @@ function heading(i: CookMessageInput): string {
   return `${when} ${what} (${date}):`;
 }
 
+const NEXT_DAY = {
+  english: { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' },
+  hinglish: { breakfast: 'nashta', lunch: 'lunch', dinner: 'raat ka khana' },
+} as const;
+
+/** "Tonight, please soak: rajma (tomorrow's lunch)" */
+function soakLine(i: CookMessageInput, soak: NonNullable<CookMessageInput['soak']>): string {
+  const today = i.dayLabel === 'Today';
+  const drop = i.emoji ? '💧 ' : '';
+  const meals = NEXT_DAY[i.lang];
+  if (i.lang === 'hinglish') {
+    const list = soak.map((s) => `${s.items.join(', ')} (${today ? 'kal' : 'agle din'} ka ${meals[s.slot]})`).join('; ');
+    return `${drop}${today ? 'Aaj raat' : 'Us raat'} bhigo dena: ${list}`;
+  }
+  const list = soak.map((s) => `${s.items.join(', ')} (${today ? "tomorrow's" : "the next day's"} ${meals[s.slot]})`).join('; ');
+  return `${drop}${today ? 'Tonight' : 'That night'}, please soak: ${list}`;
+}
+
 export function buildCookMessage(i: CookMessageInput): string {
   const L = LABELS[i.lang];
   const slots = i.part === 'morning' ? (['preGym', 'breakfast', 'lunch'] as const)
@@ -63,6 +83,7 @@ export function buildCookMessage(i: CookMessageInput): string {
     const video = i.videos[dish.toLowerCase()];
     if (video) lines.push(`${i.emoji ? `${ICON.recipe} ` : '   '}${L.recipe}: ${video}`);
   }
+  if (i.part !== 'morning' && i.soak?.length) lines.push('', soakLine(i, i.soak));
   lines.push('', L.thanks);
   return lines.join('\n');
 }

@@ -103,7 +103,7 @@ function Root() {
         <main key={tab} className="scroll" style={{ padding: `8px ${tab === 'plan' ? 0 : 18}px ${TAB_CLEARANCE}` }}>
           <div className="fade-in" style={{ animationDuration: '180ms' }}>
             {tab === 'plan' && <PlanScreen onSend={(key) => setSendCtx({ kind: 'day', key })} />}
-            {tab === 'grocery' && <GroceryScreen onSendGrocery={() => setSendCtx({ kind: 'grocery' })} />}
+            {tab === 'grocery' && <GroceryScreen onSendGrocery={(text) => setSendCtx({ kind: 'grocery', text })} />}
           </div>
         </main>
       )}

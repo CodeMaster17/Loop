@@ -3,7 +3,7 @@ import { LIB } from '../data';
 import { DISHES } from '../data/cuisines';
 import { isFishDish } from '../domain/ingredients';
 import { dayAdds, isAllowedOn } from './activeRules';
-import { isInRotation } from './rotation';
+import { addedCount, isInRotation } from './rotation';
 import type { DayPlan, Diet, LibMeal, Meal, Slot } from '../types';
 import { addDays, dkey } from './date';
 
@@ -43,6 +43,23 @@ export function pick(type: Slot, diet: Diet, avoid: string[] = [], key?: string)
   const use = fresh.length ? fresh : pool;
   const m = use[Math.floor(Math.random() * use.length)] ?? pool[0];
   return { name: m.name, p: m.p, v: m.v, i: m.i.slice() };
+}
+
+export interface MenuChoice extends Meal {
+  /** ADDED on the Menu card. */
+  added: boolean;
+}
+
+/**
+ * Every dish you may choose for a meal on a date: no fish, your diet, and nothing your plan
+ * avoids that day. ADDED ones first, then by protein. Unlike pick(), un-added dishes are here too.
+ */
+export function menuFor(slot: Slot, diet: Diet, key?: string): MenuChoice[] {
+  const added = (n: string) => addedCount() > 0 && isInRotation(n);
+  return ALL
+    .filter((m) => m.t === slot && !isFishDish(m.name, m.i) && !(diet === 'veg' && !m.v) && isAllowedOn(key, m.name, m.i))
+    .map((m) => ({ name: m.name, p: m.p, v: m.v, i: m.i.slice(), added: added(m.name) }))
+    .sort((a, b) => Number(b.added) - Number(a.added) || b.p - a.p || a.name.localeCompare(b.name));
 }
 
 export function seedDay(diet: Diet, avoid: string[] = [], key?: string): DayPlan {

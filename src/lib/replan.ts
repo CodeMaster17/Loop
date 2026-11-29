@@ -3,6 +3,7 @@
 import { isFishDish, isRemovedDish } from '../domain/ingredients';
 import { LIB } from '../data';
 import { DISHES } from '../data/cuisines';
+import { madeKey } from '../domain/made';
 import type { DayPlan, Meal, Slot, Store } from '../types';
 import { isAllowedOn } from './activeRules';
 import { addDays, dkey } from './date';
@@ -78,7 +79,7 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
     }
   }
 
-  for (const day of Object.values(s.plan)) {
+  for (const [key, day] of Object.entries(s.plan)) {
     for (const slot of SLOTS) {
       const meal = day[slot];
       const renamed = meal && RENAMED[meal.name];
@@ -86,7 +87,8 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
         day[slot] = dishNamed(renamed) ?? { ...meal, name: renamed };
         changed = true;
       }
-      if (meal && (isFishDish(meal.name, meal.i) || isRemovedDish(meal.name))) {
+      // A meal you already made stays as it was.
+      if (meal && !s.made?.[madeKey(key, slot)] && (isFishDish(meal.name, meal.i) || isRemovedDish(meal.name))) {
         day[slot] = successor(meal.name) ?? pick(slot, s.settings.diet, [meal.name]);
         changed = true;
       }
@@ -106,7 +108,7 @@ export function followRules(s: Store, today: Date = new Date()): number {
     const day = s.plan[key];
     if (!day) continue;
     for (const slot of SLOTS) {
-      if (isAllowedOn(key, day[slot].name, day[slot].i)) continue;
+      if (s.made?.[madeKey(key, slot)] || isAllowedOn(key, day[slot].name, day[slot].i)) continue;
       day[slot] = pick(slot, s.settings.diet, [...recentNames(s.plan)], key);
       replaced += 1;
     }

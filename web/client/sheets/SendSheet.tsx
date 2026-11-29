@@ -4,6 +4,8 @@
 import { useState } from 'react';
 import { palette as p } from '../../shared/src/design/palette';
 import { buildCookMessage, defaultPart, type MessagePart } from '../../shared/src/domain/cookMessage';
+import { shiftKey } from '../../shared/src/domain/made';
+import { soakTasks } from '../../shared/src/domain/soak';
 import { planDays } from '../../shared/src/domain/planDays';
 import { useDishVideos } from '../../shared/src/hooks/useDishVideos';
 import { dayAdds } from '../../shared/src/lib/activeRules';
@@ -17,6 +19,8 @@ import { whatsAppUrl } from '../whatsapp';
 export interface SendCtx {
   kind: 'day' | 'grocery';
   key?: string;
+  /** A grocery message already written by the Groceries tab. */
+  text?: string;
 }
 
 const PARTS: { key: MessagePart; label: string }[] = [
@@ -48,7 +52,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
     (Object.keys(adds) as AddSlot[]).map((s2) => [s2, adds[s2].filter((x) => x.cook).map((x) => x.name)]),
   ) : undefined;
   const text = ctx.kind === 'grocery'
-    ? buildGroceryMessage(store.plan, store.done)
+    ? ctx.text ?? buildGroceryMessage(store.plan, store.done)
     : plan
       ? buildCookMessage({
         dayLabel: day?.label ?? '',
@@ -59,6 +63,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
         meals: { breakfast: plan.breakfast.name, lunch: plan.lunch.name, dinner: plan.dinner.name },
         videos,
         emoji,
+        soak: ctx.key ? soakTasks(store.plan[shiftKey(ctx.key, 1)]) : [],
         add,
       })
       : '';

@@ -2,7 +2,7 @@
 import {
   IoAdd, IoBasket, IoBasketOutline, IoBook, IoBookOutline, IoCalendar, IoCalendarOutline, IoCheckmark,
   IoCheckmarkCircle, IoChevronDown, IoChevronUp, IoClose, IoCloseCircle, IoFlame, IoLeafOutline, IoLink, IoLogoWhatsapp,
-  IoLogoYoutube, IoPlay, IoRestaurant, IoSearch, IoSettingsOutline, IoShuffle, IoWater,
+  IoLogoYoutube, IoPlay, IoRestaurant, IoSearch, IoSettingsOutline, IoShuffle, IoSwapHorizontal, IoWater,
 } from 'react-icons/io5';
 
 const ICONS = {
@@ -29,6 +29,7 @@ const ICONS = {
   search: IoSearch,
   'settings-outline': IoSettingsOutline,
   shuffle: IoShuffle,
+  swap: IoSwapHorizontal,
   water: IoWater,
 } as const;
 
