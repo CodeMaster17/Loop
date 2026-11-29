@@ -57,8 +57,6 @@ const E = ['north-eastern'];
 
 export const DISHES: OnbDish[] = [
   // ---------- North Indian ----------
-  { name: 'Aloo Paratha + curd', slot: 'breakfast', cuisines: N, veg: true, p: 11, i: ['atta', 'potato', 'curd'] },
-  { name: 'Paneer Paratha', slot: 'breakfast', cuisines: N, veg: true, p: 17, i: ['paneer', 'atta', 'curd'] },
   { name: 'Poha', slot: 'breakfast', cuisines: N, veg: true, p: 8, i: ['poha', 'onion', 'peanuts'] },
   { name: 'Besan Chilla', slot: 'breakfast', cuisines: N, veg: true, p: 15, i: ['besan', 'onion', 'tomato'] },
   { name: 'Bedmi Puri + Aloo Sabzi', slot: 'breakfast', cuisines: N, veg: true, p: 10, i: ['atta', 'urad dal', 'potato'] },
@@ -106,7 +104,6 @@ export const DISHES: OnbDish[] = [
   { name: 'Suji Upma', slot: 'breakfast', cuisines: E, veg: true, p: 8, i: ['sooji', 'onion', 'peas'] },
   { name: 'Aloo Chop + Muri', slot: 'breakfast', cuisines: E, veg: true, p: 7, i: ['potato', 'besan', 'puffed rice'] },
   { name: 'Chhena Poda slice + tea', slot: 'breakfast', cuisines: E, veg: true, p: 9, i: ['chhena', 'sugar', 'milk'] },
-  { name: 'Dalma + Rice', slot: 'lunch', cuisines: E, veg: true, p: 16, i: ['toor dal', 'mixed vegetables', 'rice'] },
   { name: 'Pakhala Bhata + Aloo Bharta', slot: 'lunch', cuisines: E, veg: true, p: 9, i: ['rice', 'curd', 'potato'] },
   { name: 'Machha Besara + Rice', slot: 'lunch', cuisines: E, veg: false, p: 28, i: ['fish', 'mustard', 'rice'] },
   { name: 'Santula + Rice', slot: 'lunch', cuisines: E, veg: true, p: 10, i: ['mixed vegetables', 'rice', 'garlic'] },
@@ -116,7 +113,6 @@ export const DISHES: OnbDish[] = [
   { name: 'Gupchup (Pani Puri)', slot: 'snacks', cuisines: E, veg: true, p: 5, i: ['semolina', 'potato', 'tamarind'] },
   { name: 'Dahi Bara Aloo Dum', slot: 'snacks', cuisines: E, veg: true, p: 12, i: ['urad dal', 'curd', 'potato'] },
   { name: 'Muri Mixture', slot: 'snacks', cuisines: E, veg: true, p: 6, i: ['puffed rice', 'peanuts', 'onion'] },
-  { name: 'Dalma + Rice', slot: 'dinner', cuisines: E, veg: true, p: 16, i: ['toor dal', 'mixed vegetables', 'rice'] },
   { name: 'Macha Jhola + Rice', slot: 'dinner', cuisines: E, veg: false, p: 27, i: ['fish', 'onion', 'rice'] },
   { name: 'Saga Bhaja + Dal + Rice', slot: 'dinner', cuisines: E, veg: true, p: 13, i: ['spinach', 'toor dal', 'rice'] },
   { name: 'Besara Mixed Veg + Roti', slot: 'dinner', cuisines: E, veg: true, p: 11, i: ['mixed vegetables', 'mustard', 'atta'] },

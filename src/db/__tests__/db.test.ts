@@ -7,6 +7,7 @@ import {
   bitsFromSlots, dishesNeedingPhoto, getCook, getSettings, listDishes, listIngredients, rejectDishPhoto, saveCook,
   slotsFromBits, summary, updateSettings,
 } from '../repo';
+import { isRemovedDish } from '../../domain/ingredients';
 import { collectSeedDishes, seedIfEmpty } from '../seed';
 
 async function fresh() {
@@ -149,6 +150,27 @@ describe('migration v3', () => {
       await rejectDishPhoto(db, id);
     }
     expect((await dishesNeedingPhoto(db, 500)).find((d) => d.id === id)?.rejected).toEqual(['x1', 'x2']);
+  });
+});
+
+describe('migration v5', () => {
+  it('hides paratha and dalma on an existing database, keeping the rows and everything else', async () => {
+    const db = openTestDb();
+    await db.execAsync('PRAGMA foreign_keys = ON;');
+    for (const sql of MIGRATIONS.slice(0, 4)) await db.execAsync(sql);
+    await db.execAsync('PRAGMA user_version = 4');
+    for (const name of ['Aloo Paratha + curd', 'Dalma + Rice', 'Dal Makhani + Rice']) {
+      await db.runAsync('INSERT INTO dishes (name, slots, active) VALUES (?, 4, 1)', name);
+    }
+    await migrate(db);
+    expect((await listDishes(db)).map((d) => [d.name, d.active])).toEqual([['Dal Makhani + Rice', true]]);
+    const rows = await db.getAllAsync<{ name: string; active: number }>('SELECT name, active FROM dishes WHERE active = 0');
+    expect(rows).toHaveLength(2);
+    expect((await dishesNeedingPhoto(db, 10)).map((d) => d.name)).toEqual(['Dal Makhani + Rice']);
+  });
+
+  it('never seeds them on a new database', () => {
+    expect(collectSeedDishes().some((d) => isRemovedDish(d.name))).toBe(false);
   });
 });
 

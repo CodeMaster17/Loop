@@ -6,7 +6,6 @@ export const LIB: LibMeal[] = [
   // Breakfast
   { t: 'breakfast', n: 'Moong Dal Chilla (2)', name: 'Moong Dal Chilla (2)', p: 16, v: true, i: ['moong dal', 'onion', 'coriander', 'green chili'] },
   { t: 'breakfast', n: 'Besan Chilla + curd', name: 'Besan Chilla + curd', p: 15, v: true, i: ['besan', 'curd', 'onion', 'tomato'] },
-  { t: 'breakfast', n: 'Paneer Paratha + curd', name: 'Paneer Paratha + curd', p: 17, v: true, i: ['paneer', 'atta', 'curd', 'coriander'] },
   { t: 'breakfast', n: 'Poha with peanuts', name: 'Poha with peanuts', p: 8, v: true, i: ['poha', 'peanuts', 'onion', 'curry leaves'] },
   { t: 'breakfast', n: 'Vegetable Upma', name: 'Vegetable Upma', p: 8, v: true, i: ['sooji', 'onion', 'carrot', 'peas'] },
   { t: 'breakfast', n: 'Idli + Sambar (3)', name: 'Idli + Sambar (3)', p: 10, v: true, i: ['idli batter', 'toor dal', 'sambar powder', 'tomato'] },

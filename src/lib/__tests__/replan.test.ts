@@ -1,4 +1,4 @@
-import { isFishDish } from '../../domain/ingredients';
+import { isFishDish, isRemovedDish } from '../../domain/ingredients';
 import { addDays, dkey } from '../date';
 import { PLAN_VERSION, upgradePlan } from '../replan';
 import { isInRotation, setAddedDishNames } from '../rotation';
@@ -54,6 +54,27 @@ describe('upgradePlan', () => {
     const s = store({ [dkey(addDays(TODAY, -3))]: { breakfast: poha, lunch: fish, dinner: poha } }, PLAN_VERSION);
     expect(upgradePlan(s, TODAY)).toBe(true);
     expect(isFishDish(s.plan[dkey(addDays(TODAY, -3))].lunch.name)).toBe(false);
+  });
+
+  it('replaces only paratha and dalma meals, and drops them from onboarding picks', () => {
+    const makhani: Meal = { name: 'Dal Makhani + Rice', p: 15, v: true, i: ['black dal', 'rice'] };
+    const dalma: Meal = { name: 'Dalma + Rice', p: 16, v: true, i: ['toor dal', 'rice'] };
+    const paratha: Meal = { name: 'Aloo Paratha + curd', p: 11, v: true, i: ['atta', 'potato', 'curd'] };
+    const tomorrow = dkey(addDays(TODAY, 1));
+    const s = store({
+      [dkey(TODAY)]: { breakfast: paratha, lunch: dalma, dinner: makhani },
+      [tomorrow]: { breakfast: poha, lunch: poha, dinner: dalma },
+    }, PLAN_VERSION);
+    s.prefs.menu.breakfast = ['Aloo Paratha + curd', 'Poha'];
+    s.prefs.menu.dinner = ['Dalma + Rice'];
+    expect(upgradePlan(s, TODAY)).toBe(true);
+    expect(allMeals(s).some((m) => isRemovedDish(m.name))).toBe(false);
+    expect(s.plan[dkey(TODAY)].dinner).toEqual(makhani);
+    expect(s.plan[tomorrow].breakfast).toEqual(poha);
+    expect(s.plan[tomorrow].lunch).toEqual(poha);
+    expect(s.prefs.menu.breakfast).toEqual(['Poha']);
+    expect(s.prefs.menu.dinner).toEqual([]);
+    expect(upgradePlan(s, TODAY)).toBe(false);
   });
 
   it('plans only ADDED dishes once some are added', () => {

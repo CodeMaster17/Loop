@@ -163,7 +163,14 @@ WHERE lower(name) LIKE 'rajma chawal%' AND photo_id IS NOT NULL;
 // only added dishes once you add some (and every dish until then).
 const V4 = `UPDATE dishes SET active = 0;`;
 
-export const MIGRATIONS: string[] = [V1, V2, V3, V4];
+// v5: paratha and dalma dishes are removed from the app (see isRemovedDish). Their rows stay,
+// hidden and out of the rotation, so nothing attached to them is lost.
+const V5 = `
+UPDATE dishes SET active = 0
+WHERE lower(name) LIKE '%paratha%' OR lower(name) LIKE '%parantha%' OR lower(name) LIKE '%dalma%';
+`;
+
+export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5];
 
 /** Bring the database up to the latest schema. Returns the resulting version. */
 export async function migrate(db: Db): Promise<number> {

@@ -53,3 +53,11 @@ const FISH = /\b(fish|machh?a|maachh?|prawns?|shrimps?|jhinga|pomfret|rohu|surma
 export function isFishDish(name: string, ingredients: string[] = []): boolean {
   return FISH.test(name) || ingredients.some((i) => FISH.test(i));
 }
+
+// Dishes taken out of the app altogether: every paratha, and dalma. "Dal Makhani" is not dalma.
+const REMOVED = /\b(parathas?|paranthas?|dalma)\b/i;
+
+/** True for a dish that was removed from the app: never shown, never planned. */
+export function isRemovedDish(name: string): boolean {
+  return REMOVED.test(name);
+}

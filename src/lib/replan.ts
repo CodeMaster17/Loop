@@ -1,6 +1,6 @@
 // One-time upgrades to the saved week plan (the legacy AsyncStorage store).
 // v2: no fish or seafood — drop fish from onboarding choices and re-plan the next 7 days.
-import { isFishDish } from '../domain/ingredients';
+import { isFishDish, isRemovedDish } from '../domain/ingredients';
 import type { DayPlan, Slot, Store } from '../types';
 import { addDays, dkey } from './date';
 import { pick, recentNames, seedDay } from './plan';
@@ -21,7 +21,8 @@ export function newDay(s: Store, avoid: string[]): DayPlan {
 
 /**
  * Bring a saved store up to PLAN_VERSION. Mutates `s`; returns true if anything changed.
- * Also replaces any fish meal still in the plan (older days included), as a safety net.
+ * Also replaces any fish or removed dish still in the plan (older days included), and only
+ * that meal, so the rest of the week stays as it was.
  */
 export function upgradePlan(s: Store, today: Date = new Date()): boolean {
   let changed = false;
@@ -39,10 +40,17 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
     changed = true;
   }
 
+  if (s.prefs?.menu) {
+    for (const slot of Object.keys(s.prefs.menu) as (keyof typeof s.prefs.menu)[]) {
+      const kept = s.prefs.menu[slot].filter((name) => !isRemovedDish(name));
+      if (kept.length !== s.prefs.menu[slot].length) { s.prefs.menu[slot] = kept; changed = true; }
+    }
+  }
+
   for (const day of Object.values(s.plan)) {
     for (const slot of SLOTS) {
       const meal = day[slot];
-      if (meal && isFishDish(meal.name, meal.i)) {
+      if (meal && (isFishDish(meal.name, meal.i) || isRemovedDish(meal.name))) {
         day[slot] = pick(slot, s.settings.diet, [meal.name]);
         changed = true;
       }

@@ -1,5 +1,5 @@
 // Typed read/write helpers over the SQLite tables. Screens move onto these in Phase 1.
-import type { BuyMode } from '../domain/ingredients';
+import { type BuyMode, isRemovedDish } from '../domain/ingredients';
 import type { Slot } from '../types';
 import type { Db } from './db';
 
@@ -81,7 +81,7 @@ export async function listDishes(db: Db, opts: { activeOnly?: boolean } = {}): P
             photo_url, photo_thumb_url, photo_author, photo_author_url, photo_page_url
      FROM dishes ${opts.activeOnly ? 'WHERE active = 1' : ''} ORDER BY name COLLATE NOCASE`,
   );
-  return rows.map((r) => ({
+  return rows.filter((r) => !isRemovedDish(r.name)).map((r) => ({
     id: r.id, name: r.name, slots: slotsFromBits(r.slots), snack: (r.slots & 8) !== 0, veg: r.veg === 1, proteinG: r.protein_g,
     cookNote: r.cook_note, soak: r.soak === 1, soakNote: r.soak_note, youtubeUrl: r.youtube_url, active: r.active === 1,
     photo: photoFromRow(r),
@@ -157,10 +157,10 @@ export async function dishesNeedingPhoto(
   const rows = await db.getAllAsync<{ id: number; name: string; photo_rejected: string | null }>(
     `SELECT id, name, photo_rejected FROM dishes
      WHERE photo_url IS NULL AND (photo_checked_at IS NULL OR photo_checked_at < ?)
-     ORDER BY active DESC, id ASC LIMIT ?`,
-    cutoff, limit,
+     ORDER BY active DESC, id ASC`,
+    cutoff,
   );
-  return rows.map((r) => ({ id: r.id, name: r.name, rejected: (r.photo_rejected ?? '').split(',').filter(Boolean) }));
+  return rows.filter((r) => !isRemovedDish(r.name)).slice(0, limit).map((r) => ({ id: r.id, name: r.name, rejected: (r.photo_rejected ?? '').split(',').filter(Boolean) }));
 }
 
 /** "Wrong photo": remember it so it's never picked again, and clear it so a new one is searched. */
