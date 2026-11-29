@@ -13,6 +13,11 @@ export function dailyOf(s: Pick<Settings, 'powder' | 'salad'>): { powder: number
   return { powder: s.powder ?? 30, salad: s.salad ?? true };
 }
 
+/** Daily protein target as a range; the two ends match for a single number. */
+export function proteinGoal(s: Pick<Settings, 'protein' | 'proteinMax'>): [number, number] {
+  return [s.protein, Math.max(s.protein, s.proteinMax ?? s.protein)];
+}
+
 export function setActiveDaily(next: Daily): void {
   daily = next;
 }
@@ -34,5 +39,5 @@ export function dayRules(key: string, day: DayPlan | undefined): DayRules | null
 
 /** Everything added to a date's dishes: from the plan if there is one, else the daily foods. */
 export function dayAdds(key: string, day: DayPlan): Record<AddSlot, Portion[]> {
-  return dayRules(key, day)?.add ?? dailyPortions(daily, day);
+  return dayRules(key, day)?.add ?? dailyPortions(daily, key, day);
 }

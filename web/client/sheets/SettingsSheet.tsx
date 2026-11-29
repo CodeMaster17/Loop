@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { palette as c } from '../../shared/src/design/palette';
-import { dailyOf } from '../../shared/src/lib/activeRules';
+import { dailyOf, proteinGoal } from '../../shared/src/lib/activeRules';
 import { useStore } from '../../shared/src/store';
 import type { Diet } from '../../shared/src/types';
 import { Btn, Sheet, Switch } from '../components/ui';
@@ -8,7 +8,8 @@ import { MealRulesForm } from './MealRulesForm';
 import { isInstalled, pushSupported } from '../push';
 
 const POWDER_STEPS = [0, 20, 24, 30, 48];
-const PROTEIN_STEPS = [45, 60, 75, 90, 110];
+const PROTEIN_STEPS: [number, number][] = [[60, 60], [90, 90], [110, 110], [130, 140]];
+const rangeText = ([a, b]: [number, number]) => (a === b ? `${a}` : `${a}–${b}`);
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
@@ -26,7 +27,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState(s.cookName);
   const [num, setNum] = useState(s.cookNum);
   const [diet, setDiet] = useState<Diet>(s.diet);
-  const [protein, setProtein] = useState<number>(s.protein);
+  const [protein, setProtein] = useState<[number, number]>(proteinGoal(s));
   const [powder, setPowder] = useState<number>(dailyOf(s).powder);
   const [salad, setSalad] = useState<boolean>(dailyOf(s).salad);
   const [reminder, setReminderState] = useState<boolean>(s.reminder);
@@ -62,14 +63,14 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <span style={lbl}>{store.mealRules ? 'Daily protein target — set by your plan' : `Daily protein target — ${protein} g`}</span>
+      <span style={lbl}>{store.mealRules ? 'Daily protein target — set by your plan' : `Daily protein target — ${rangeText(protein)} g`}</span>
       <div style={{ display: store.mealRules ? 'none' : 'flex', gap: 6 }}>
         {PROTEIN_STEPS.map((g) => (
-          <button key={g} type="button" onClick={() => setProtein(g)} style={pick(protein === g)}>{g}</button>
+          <button key={g[0]} type="button" aria-pressed={protein[0] === g[0]} onClick={() => setProtein(g)} style={pick(protein[0] === g[0] && protein[1] === g[1])}>{rangeText(g)}</button>
         ))}
       </div>
 
-      <span style={lbl}>{powder ? `Protein powder each day — ${powder} g protein` : 'Protein powder each day — none'}</span>
+      <span style={lbl}>{powder ? `Protein shake each day — ${powder} g protein` : 'Protein shake each day — none'}</span>
       <div style={{ display: 'flex', gap: 6 }}>
         {POWDER_STEPS.map((g) => (
           <button key={g} type="button" aria-pressed={powder === g} onClick={() => setPowder(g)} style={pick(powder === g)}>{g || 'Off'}</button>
@@ -100,7 +101,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
 
       <MealRulesForm />
 
-      <Btn label="Save" kind="primary" icon="checkmark" onPress={() => { updateSettings({ cookName: name.trim(), cookNum: num.trim(), diet, protein, powder, salad }); onClose(); }} style={{ marginTop: 18 }} />
+      <Btn label="Save" kind="primary" icon="checkmark" onPress={() => { updateSettings({ cookName: name.trim(), cookNum: num.trim(), diet, protein: protein[0], proteinMax: protein[1], powder, salad }); onClose(); }} style={{ marginTop: 18 }} />
     </>
   );
 }

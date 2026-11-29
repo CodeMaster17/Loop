@@ -61,7 +61,7 @@ describe('sql.js Db', () => {
     await db.runAsync('INSERT INTO dishes (name, slots, veg, protein_g, active) VALUES (?, ?, ?, ?, ?)', 'Fish Curry + Rice', 2, 0, 30, 1);
     await db.runAsync('INSERT INTO dishes (name, slots, veg, protein_g, active) VALUES (?, ?, ?, ?, ?)', 'Dal Tadka', 2, 1, 18, 1);
     await migrate(db);
-    const rows = await db.getAllAsync<{ name: string; active: number }>("SELECT name, active FROM dishes WHERE name NOT LIKE 'Idli%' ORDER BY name");
+    const rows = await db.getAllAsync<{ name: string; active: number }>("SELECT name, active FROM dishes WHERE name NOT LIKE 'Idli%' AND name NOT LIKE 'Bhindi%' ORDER BY name");
     expect(rows).toEqual([{ name: 'Dal Tadka', active: 0 }, { name: 'Fish Curry + Rice', active: 0 }]);
   });
 

@@ -31,7 +31,7 @@ it('upgrades saved 400px Unsplash URLs to 640px', () => {
 
 it('uses your own photo first, with no one else credited', () => {
   const unsplash = { url: 'https://x/u', thumbUrl: 't', author: 'a', authorUrl: 'b', pageUrl: 'c' };
-  const img = dishImage('Idli + Chutney (3)', unsplash)!;
+  const img = dishImage('Idli + Chutney (8)', unsplash)!;
   expect(img.source).not.toEqual({ uri: 'https://x/u' });
   expect(img.credit).toBeUndefined();
 });

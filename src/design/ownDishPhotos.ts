@@ -3,5 +3,7 @@ import type { ImageSourcePropType } from 'react-native';
 
 /** lowercase dish name -> photo */
 export const OWN_DISH_PHOTOS: Record<string, ImageSourcePropType> = {
-  'idli + chutney (3)': require('../../assets/dishes/own-idli-chutney.jpg'),
+  'bhindi bhujiya + 2 roti': require('../../assets/dishes/own-bhindi-bhujiya.jpg'),
+  'bhindi masala + 3 roti': require('../../assets/dishes/own-bhindi-masala.jpg'),
+  'idli + chutney (8)': require('../../assets/dishes/own-idli-chutney.jpg'),
 };

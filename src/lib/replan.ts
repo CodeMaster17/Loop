@@ -10,11 +10,25 @@ import { seedDayFromPrefs } from './prefs';
 
 export const PLAN_VERSION = 2;
 
+/** Dishes that were renamed: saved weeks and picks follow. */
+const RENAMED: Record<string, string> = {
+  'Idli + Chutney (3)': 'Idli + Chutney (8)',
+  'Idli + Sambar (3)': 'Idli + Sambar (8)',
+};
+
 /** A removed dish that another one takes the place of, instead of a random pick. */
 function successor(name: string): Meal | null {
   if (!/moong dal chill?a/i.test(name)) return null;
-  const m = LIB.find((x) => x.name === 'Idli + Chutney (3)');
+  const m = LIB.find((x) => x.name === 'Idli + Chutney (8)');
   return m ? { name: m.name, p: m.p, v: m.v, i: m.i.slice() } : null;
+}
+
+/** 60 g was only the old default: move it to 130–140 g once. A target you pick has proteinMax, so it stays. */
+export function upgradeTarget(s: Store): boolean {
+  if (s.settings.proteinMax !== undefined || s.settings.protein !== 60) return false;
+  s.settings.protein = 130;
+  s.settings.proteinMax = 140;
+  return true;
 }
 
 const SLOTS: Slot[] = ['breakfast', 'lunch', 'dinner'];
@@ -51,14 +65,19 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
 
   if (s.prefs?.menu) {
     for (const slot of Object.keys(s.prefs.menu) as (keyof typeof s.prefs.menu)[]) {
-      const kept = s.prefs.menu[slot].filter((name) => !isRemovedDish(name));
-      if (kept.length !== s.prefs.menu[slot].length) { s.prefs.menu[slot] = kept; changed = true; }
+      const kept = s.prefs.menu[slot].filter((name) => !isRemovedDish(name)).map((name) => RENAMED[name] ?? name);
+      if (kept.join('|') !== s.prefs.menu[slot].join('|')) { s.prefs.menu[slot] = kept; changed = true; }
     }
   }
 
   for (const day of Object.values(s.plan)) {
     for (const slot of SLOTS) {
       const meal = day[slot];
+      const renamed = meal && LIB.find((x) => x.name === RENAMED[meal.name]);
+      if (renamed) {
+        day[slot] = { name: renamed.name, p: renamed.p, v: renamed.v, i: renamed.i.slice() };
+        changed = true;
+      }
       if (meal && (isFishDish(meal.name, meal.i) || isRemovedDish(meal.name))) {
         day[slot] = successor(meal.name) ?? pick(slot, s.settings.diet, [meal.name]);
         changed = true;

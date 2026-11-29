@@ -9,15 +9,16 @@ import { cancelReminder, scheduleDailyReminder } from './lib/notifications';
 import { pick, recentNames, seedDay } from './lib/plan';
 import { defaultPrefs, seedDayFromPrefs } from './lib/prefs';
 import { dailyOf, setActiveDaily, setActiveRules } from './lib/activeRules';
-import { followRules, PLAN_VERSION, upgradePlan } from './lib/replan';
+import { followRules, PLAN_VERSION, upgradePlan, upgradeTarget } from './lib/replan';
 import type { MealRules } from './domain/mealRules';
+import { saladKey } from './domain/salads';
 import type { DayPlan, Lang, Prefs, Recipe, Settings, Slot, Store } from './types';
 
 const KEY = 'rasoiPlanner.v1';
 
 export function freshStore(): Store {
   const store: Store = {
-    settings: { cookName: '', cookNum: '', diet: 'both', protein: 60, lang: 'english', reminder: false },
+    settings: { cookName: '', cookNum: '', diet: 'both', protein: 130, proteinMax: 140, lang: 'english', reminder: false },
     plan: {},
     done: {},
     cur: dkey(new Date()),
@@ -51,6 +52,8 @@ export interface StoreApi {
   setMealRules: (rules: MealRules | null) => void;
   /** Say what type of day a date is, or null to follow the weekly plan. */
   setDayType: (key: string, type: string | null) => void;
+  /** Change one meal's side salad to the next type. */
+  nextSalad: (key: string, slot: 'lunch' | 'dinner') => void;
 }
 
 const StoreContext = createContext<StoreApi | null>(null);
@@ -77,11 +80,12 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
             if (!s.done) s.done = {};
             if (typeof s.onboarded !== 'boolean') s.onboarded = false;
             if (!s.prefs) s.prefs = defaultPrefs();
-            setActiveDaily(dailyOf(s.settings));
+            setActiveDaily({ ...dailyOf(s.settings), saladPicks: s.saladPicks });
             setActiveRules(s.mealRules, s.dayTypes);
             const upgraded = upgradePlan(s);
             const followed = followRules(s) > 0;
-            if (upgraded || followed) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
+            const retargeted = upgradeTarget(s);
+            if (upgraded || followed || retargeted) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
             setStore(s);
             return;
           }
@@ -166,7 +170,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
     toggleGroceryDone: (item) => commit((n) => { n.done[item] = !n.done[item]; }),
     setLang: (lang) => commit((n) => { n.settings.lang = lang; }),
     updateSettings: (patch) => {
-      setActiveDaily(dailyOf({ ...store.settings, ...patch }));
+      setActiveDaily({ ...dailyOf({ ...store.settings, ...patch }), saladPicks: store.saladPicks });
       commit((n) => { Object.assign(n.settings, patch); });
     },
     setReminder: async (on) => {
@@ -191,6 +195,12 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
         if (rules) n.mealRules = rules; else { delete n.mealRules; delete n.dayTypes; }
         followRules(n);
       });
+    },
+    nextSalad: (key, slot) => {
+      const k = saladKey(key, slot);
+      const next = { ...store.saladPicks, [k]: (store.saladPicks?.[k] ?? 0) + 1 };
+      setActiveDaily({ ...dailyOf(store.settings), saladPicks: next });
+      commit((n) => { n.saladPicks = next; });
     },
     setDayType: (key, type) => {
       const next = { ...store.dayTypes };

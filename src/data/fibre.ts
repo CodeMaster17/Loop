@@ -29,5 +29,5 @@ export const FIBRE_BY_DISH: Record<string, number> = {
   'samosa (2)': 3, 'pakora': 3, 'bread pakora': 4, 'aloo tikki': 2.5, 'banana bhajji': 3, 'mysore bonda': 1.5,
   'masala chai + rusk': 0.7, 'filter coffee + biscuit': 0.5, 'gupchup (pani puri)': 2, 'piaji (onion fritter)': 2.5,
   'kadhi + rice': 4, 'kadhi chawal': 4, 'sambar rice': 5, 'rasam rice': 3, 'aloo chop + muri': 4,
-  'idli + sambar (3)': 5, 'dal tadka + 2 roti + sabzi': 12, 'bedmi puri + aloo sabzi': 8,
+  'idli + sambar (8)': 9, 'idli + chutney (8)': 8.5, 'dal tadka + 2 roti + sabzi': 12, 'bhindi masala + 3 roti': 14, 'bhindi bhujiya + 2 roti': 10,
 };

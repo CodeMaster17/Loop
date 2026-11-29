@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { palette as p } from '../../shared/src/design/palette';
 import type { AddSlot, DayRules, MealRules } from '../../shared/src/domain/mealRules';
-import { dayTypeFor, sessionFor } from '../../shared/src/domain/mealRules';
+import { dayTypeFor, isDailyPortion, sessionFor } from '../../shared/src/domain/mealRules';
 import { useStore } from '../../shared/src/store';
 
 const ROWS: { slot: AddSlot; label: string }[] = [
@@ -17,7 +17,9 @@ const ROWS: { slot: AddSlot; label: string }[] = [
 export function DayRulesCard({ dateKey, rules, day }: { dateKey: string; rules: MealRules; day: DayRules }) {
   const { setDayType } = useStore();
   const [open, setOpen] = useState(false);
-  const rows = ROWS.filter((r) => day.add[r.slot].length > 0);
+  // The shake and salads have their own cards (SideCards).
+  const shown = (slot: AddSlot) => day.add[slot].filter((x) => !isDailyPortion(x));
+  const rows = ROWS.filter((r) => shown(r.slot).length > 0);
   const session = sessionFor(rules, dateKey, day.typeKey);
   const missing = Object.values(day.add).flat().some((x) => x.fibre === undefined);
   const choose = (key: string) => {
@@ -48,7 +50,7 @@ export function DayRulesCard({ dateKey, rules, day }: { dateKey: string; rules: 
       {rows.map((r) => (
         <div key={r.slot} style={{ display: 'flex', gap: 8, marginTop: 6, fontSize: 12.5, lineHeight: '17px' }}>
           <span style={{ width: 74, flexShrink: 0, color: p.inkFaint }}>{r.label}{day.type.mealAfter === r.slot ? <span style={{ display: 'block', color: p.brandInk, fontSize: 10.5 }}>after workout</span> : null}</span>
-          <span style={{ color: p.ink }}>{day.add[r.slot].map((x) => (x.protein ? `${x.name} (${x.protein} g)` : x.name)).join(' · ')}</span>
+          <span style={{ color: p.ink }}>{shown(r.slot).map((x) => (x.protein ? `${x.name} (${x.protein} g)` : x.name)).join(' · ')}</span>
         </div>
       ))}
       {missing ? <p style={{ color: p.inkFaint, fontSize: 11, marginTop: 8 }}>+ means some added foods have no fibre number. Paste the new plan in Setup to count them.</p> : null}

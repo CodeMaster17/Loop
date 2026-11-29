@@ -4,10 +4,11 @@
 import { palette as p } from '../../shared/src/design/palette';
 import { averageProtein, planDays } from '../../shared/src/domain/planDays';
 import { useDishPhotos } from '../../shared/src/hooks/useDishPhotos';
-import { dailyOf, dayAdds, dayRules } from '../../shared/src/lib/activeRules';
+import { dailyOf, dayAdds, dayRules, proteinGoal } from '../../shared/src/lib/activeRules';
 import { dayProtein } from '../../shared/src/lib/plan';
 import { useStore } from '../../shared/src/store';
 import type { DayPlan, Slot } from '../../shared/src/types';
+import { SideCards } from '../components/SideCards';
 import { DayRulesCard } from '../components/DayRulesCard';
 import { MealPhotoCard } from '../components/MealPhotoCard';
 import { fibreText, mealFibre, sumFibre } from '../../shared/src/lib/nutrition';
@@ -25,18 +26,21 @@ const SLOTS: { slot: Slot; label: 'BREAKFAST' | 'LUNCH' | 'DINNER' }[] = [
 export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
   const { store, swapAt, planWeek } = useStore();
   const photos = useDishPhotos();
-  const target = store.settings.protein;
+  const target = proteinGoal(store.settings);
 
   const { powder, salad } = dailyOf(store.settings);
   const rules = store.mealRules;
+  /** Dishes plus the shake and salads, for days without a plan. */
+  const dailyTotal = (key: string) => dayProtein(store.plan[key])
+    + Object.values(dayAdds(key, store.plan[key])).flat().reduce((n, x) => n + x.protein, 0);
   const days = planDays(new Date(), 7).filter((d) => store.plan[d.key]);
   // Recomputed only when something it depends on changes (the store is replaced on each change).
   const byDay = useMemo(
     () => Object.fromEntries(planDays(new Date(), 7).map((d) => [d.key, rules ? dayRules(d.key, store.plan[d.key]) : null])),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dayRules reads the daily foods and day types set with the store
-    [rules, store.plan, powder, salad, store.dayTypes],
+    [rules, store.plan, powder, salad, store.saladPicks, store.dayTypes],
   );
-  const avg = averageProtein(days.map((d) => byDay[d.key]?.protein ?? dayProtein(store.plan[d.key]) + powder));
+  const avg = averageProtein(days.map((d) => byDay[d.key]?.protein ?? dailyTotal(d.key)));
 
   const fibreOf = (key: string) => {
     const add = byDay[key]?.add ?? dayAdds(key, store.plan[key]);
@@ -44,13 +48,6 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
       ...SLOTS.map((s) => mealFibre(store.plan[key][s.slot], add[s.slot])), mealFibre(null, add.snack), mealFibre(null, add.preGym),
     ]);
   };
-  // Without a plan: one line for what you have every day.
-  const extrasLine = (key: string) => {
-    const add = dayAdds(key, store.plan[key]);
-    const meals = (['lunch', 'dinner'] as const).filter((m) => add[m].length > 0);
-    return [powder ? `Protein powder ${powder} g` : '', meals.length ? `Salad with ${meals.join(' and ')}` : ''].filter(Boolean).join(' · ');
-  };
-
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: `0 ${GUTTER}px` }}>
@@ -61,9 +58,10 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
       {days.map((d) => {
         const plan = store.plan[d.key] as DayPlan;
         const dr = byDay[d.key];
-        const total = dr?.protein ?? dayProtein(plan) + powder;
-        const goal = dr ? `${dr.type.protein[0]}–${dr.type.protein[1]}` : `${target}`;
-        const met = total >= (dr ? dr.type.protein[0] : target);
+        const total = dr?.protein ?? dailyTotal(d.key);
+        const [lo, hi] = dr ? dr.type.protein : target;
+        const goal = lo === hi ? `${lo}` : `${lo}–${hi}`;
+        const met = total >= lo;
         return (
           <section key={d.key} style={{ marginTop: 22 }}>
             <div style={{ display: 'flex', alignItems: 'center', padding: `0 ${GUTTER}px`, marginBottom: 10, gap: 8 }}>
@@ -89,7 +87,7 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
                 />
               ))}
             </div>
-            {!dr && extrasLine(d.key) ? <p style={{ color: p.inkSoft, fontSize: 12, margin: `8px ${GUTTER}px 0` }}>{`+ ${extrasLine(d.key)}`}</p> : null}
+            <SideCards dateKey={d.key} add={dr?.add ?? dayAdds(d.key, plan)} />
             {rules && dr ? <DayRulesCard dateKey={d.key} rules={rules} day={dr} /> : null}
           </section>
         );

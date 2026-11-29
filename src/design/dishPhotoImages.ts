@@ -47,7 +47,7 @@ export const BUNDLED_DISH_PHOTOS: Record<string, BundledDishPhoto> = {
   "ghugni": { source: require('../../assets/dishes/e73f947d5afc.jpg'), author: "raasiel", license: "CC BY 2.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Ghugni_image.jpg" },
   "grilled chicken + salad": { source: require('../../assets/dishes/317c206cf46b.jpg'), author: "pelican", license: "CC BY-SA 2.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Tandoori_chicken_Indian.jpg" },
   "gupchup (pani puri)": { source: require('../../assets/dishes/d9d3f1606961.jpg'), author: "Sangram Keshari Senapati", license: "CC BY-SA 4.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Gupchup_in_Balasore.jpg" },
-  "idli + sambar (3)": { source: require('../../assets/dishes/1d41ca358c57.jpg'), author: "Soumya dey at English Wikipedia", license: "CC BY-SA 3.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Idli_Sambar.JPG" },
+  "idli + sambar (8)": { source: require('../../assets/dishes/1d41ca358c57.jpg'), author: "Soumya dey at English Wikipedia", license: "CC BY-SA 3.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Idli_Sambar.JPG" },
   "kadhi + rice": { source: require('../../assets/dishes/5d769eaa89d6.jpg'), author: "Mowglee", license: "Public domain", pageUrl: "https://commons.wikimedia.org/wiki/File:Gujaratikadhi.jpg" },
   "kadhi chawal": { source: require('../../assets/dishes/78d54e9e95c6.jpg'), author: "Barthateslisa", license: "CC BY-SA 4.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Kadhi_Chawal_from_India.jpg" },
   "lemon rice": { source: require('../../assets/dishes/71013269924d.jpg'), author: "Ganesh Gore", license: "CC BY-SA 4.0", pageUrl: "https://commons.wikimedia.org/wiki/File:Lemon_Rice_in_Kerala.jpg" },

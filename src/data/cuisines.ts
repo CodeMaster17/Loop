@@ -58,7 +58,6 @@ const E = ['north-eastern'];
 export const DISHES: OnbDish[] = [
   // ---------- North Indian ----------
   { name: 'Besan Chilla', slot: 'breakfast', cuisines: N, veg: true, p: 15, i: ['besan', 'onion', 'tomato'] },
-  { name: 'Bedmi Puri + Aloo Sabzi', slot: 'breakfast', cuisines: N, veg: true, p: 10, i: ['atta', 'urad dal', 'potato'] },
   { name: 'Rajma Chawal', slot: 'lunch', cuisines: N, veg: true, p: 16, i: ['rajma', 'rice', 'onion', 'tomato'] },
   { name: 'Kadhi Chawal', slot: 'lunch', cuisines: N, veg: true, p: 11, i: ['besan', 'curd', 'rice'] },
   { name: 'Dal Tadka + 2 Roti', slot: 'lunch', cuisines: N, veg: true, p: 18, i: ['toor dal', 'atta', 'onion'] },
@@ -76,7 +75,7 @@ export const DISHES: OnbDish[] = [
   { name: 'Baingan Bharta + 2 Roti', slot: 'dinner', cuisines: N, veg: true, p: 10, i: ['brinjal', 'onion', 'atta'] },
 
   // ---------- South Indian ----------
-  { name: 'Idli + Sambar (3)', slot: 'breakfast', cuisines: S, veg: true, p: 10, i: ['idli batter', 'toor dal', 'sambar powder'] },
+  { name: 'Idli + Sambar (8)', slot: 'breakfast', cuisines: S, veg: true, p: 20, i: ['idli batter', 'toor dal', 'sambar powder'] },
   { name: 'Masala Dosa', slot: 'breakfast', cuisines: S, veg: true, p: 9, i: ['dosa batter', 'potato', 'onion'] },
   { name: 'Upma', slot: 'breakfast', cuisines: S, veg: true, p: 8, i: ['sooji', 'onion', 'carrot'] },
   { name: 'Ven Pongal', slot: 'breakfast', cuisines: S, veg: true, p: 12, i: ['rice', 'moong dal', 'ghee'] },

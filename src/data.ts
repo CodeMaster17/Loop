@@ -4,10 +4,10 @@ import type { LibMeal, Recipe } from './types';
 // protein = grams per typical home serving. i = shopping ingredients.
 export const LIB: LibMeal[] = [
   // Breakfast
-  { t: 'breakfast', n: 'Idli + Chutney (3)', name: 'Idli + Chutney (3)', p: 8, v: true, i: ['idli batter', 'coconut', 'coriander', 'green chili', 'curry leaves'] },
+  { t: 'breakfast', n: 'Idli + Chutney (8)', name: 'Idli + Chutney (8)', p: 18, v: true, i: ['idli batter', 'coconut', 'coriander', 'green chili', 'curry leaves'] },
   { t: 'breakfast', n: 'Besan Chilla + curd', name: 'Besan Chilla + curd', p: 15, v: true, i: ['besan', 'curd', 'onion', 'tomato'] },
   { t: 'breakfast', n: 'Vegetable Upma', name: 'Vegetable Upma', p: 8, v: true, i: ['sooji', 'onion', 'carrot', 'peas'] },
-  { t: 'breakfast', n: 'Idli + Sambar (3)', name: 'Idli + Sambar (3)', p: 10, v: true, i: ['idli batter', 'toor dal', 'sambar powder', 'tomato'] },
+  { t: 'breakfast', n: 'Idli + Sambar (8)', name: 'Idli + Sambar (8)', p: 20, v: true, i: ['idli batter', 'toor dal', 'sambar powder', 'tomato'] },
   { t: 'breakfast', n: 'Masala Oats', name: 'Masala Oats', p: 10, v: true, i: ['oats', 'onion', 'tomato', 'peas'] },
   { t: 'breakfast', n: 'Sprouts Chaat bowl', name: 'Sprouts Chaat bowl', p: 14, v: true, i: ['moong sprouts', 'onion', 'tomato', 'lemon'] },
   { t: 'breakfast', n: 'Egg Bhurji + 2 Roti', name: 'Egg Bhurji + 2 Roti', p: 21, v: false, i: ['eggs', 'onion', 'tomato', 'atta'] },
@@ -17,6 +17,8 @@ export const LIB: LibMeal[] = [
   { t: 'lunch', n: 'Chole + Rice', name: 'Chole + Rice', p: 15, v: true, i: ['chole', 'rice', 'onion', 'tomato'] },
   { t: 'lunch', n: 'Dal Tadka + 2 Roti + sabzi', name: 'Dal Tadka + 2 Roti + sabzi', p: 18, v: true, i: ['toor dal', 'atta', 'onion', 'mixed vegetables'] },
   { t: 'lunch', n: 'Paneer Bhurji + 2 Roti', name: 'Paneer Bhurji + 2 Roti', p: 23, v: true, i: ['paneer', 'atta', 'onion', 'capsicum'] },
+  { t: 'lunch', n: 'Bhindi Masala + 3 Roti', name: 'Bhindi Masala + 3 Roti', p: 12, v: true, i: ['okra', 'atta', 'onion', 'tomato'] },
+  { t: 'lunch', n: 'Bhindi Bhujiya + 2 Roti', name: 'Bhindi Bhujiya + 2 Roti', p: 9, v: true, i: ['okra', 'atta', 'onion'] },
   { t: 'lunch', n: 'Soya Chunk Curry + Rice', name: 'Soya Chunk Curry + Rice', p: 28, v: true, i: ['soya chunks', 'rice', 'onion', 'tomato'] },
   { t: 'lunch', n: 'Chana Dal + Rice', name: 'Chana Dal + Rice', p: 17, v: true, i: ['chana dal', 'rice', 'onion', 'ginger'] },
   { t: 'lunch', n: 'Kadhi + Rice', name: 'Kadhi + Rice', p: 11, v: true, i: ['besan', 'curd', 'rice', 'onion'] },
@@ -30,6 +32,7 @@ export const LIB: LibMeal[] = [
   { t: 'dinner', n: 'Tofu Bhurji + 2 Roti', name: 'Tofu Bhurji + 2 Roti', p: 22, v: true, i: ['tofu', 'atta', 'onion', 'capsicum'] },
   { t: 'dinner', n: 'Mix Veg + Dal + Roti', name: 'Mix Veg + Dal + Roti', p: 16, v: true, i: ['mixed vegetables', 'toor dal', 'atta'] },
   { t: 'dinner', n: 'Bhindi Masala + Dal + Roti', name: 'Bhindi Masala + Dal + Roti', p: 15, v: true, i: ['okra', 'toor dal', 'atta', 'onion'] },
+  { t: 'dinner', n: 'Bhindi Bhujiya + 2 Roti', name: 'Bhindi Bhujiya + 2 Roti', p: 9, v: true, i: ['okra', 'atta', 'onion'] },
   { t: 'dinner', n: 'Paneer Tikka + 2 Roti', name: 'Paneer Tikka + 2 Roti', p: 25, v: true, i: ['paneer', 'curd', 'capsicum', 'atta'] },
   { t: 'dinner', n: 'Veg Pulao + Raita', name: 'Veg Pulao + Raita', p: 11, v: true, i: ['rice', 'mixed vegetables', 'curd', 'peas'] },
   { t: 'dinner', n: 'Grilled Chicken + Salad', name: 'Grilled Chicken + Salad', p: 36, v: false, i: ['chicken', 'curd', 'cucumber', 'lemon'] },

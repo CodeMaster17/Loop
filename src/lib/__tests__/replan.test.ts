@@ -104,8 +104,20 @@ describe('upgradePlan', () => {
       [dkey(addDays(TODAY, 1))]: { breakfast: besan, lunch: oats, dinner: oats },
     }, PLAN_VERSION);
     expect(upgradePlan(s, TODAY)).toBe(true);
-    expect(s.plan[dkey(TODAY)].breakfast).toMatchObject({ name: 'Idli + Chutney (3)', p: 8, v: true });
+    expect(s.plan[dkey(TODAY)].breakfast).toMatchObject({ name: 'Idli + Chutney (8)', p: 18, v: true });
     expect(s.plan[dkey(addDays(TODAY, 1))].breakfast).toEqual(besan);
+  });
+
+  it('makes saved idli plates 8, in the week and in picks, and leaves the rest', () => {
+    const s = store({ [dkey(TODAY)]: { breakfast: { name: 'Idli + Sambar (3)', p: 10, v: true, i: [] }, lunch: oats, dinner: oats },
+      [dkey(addDays(TODAY, 1))]: { breakfast: { name: 'Idli + Chutney (3)', p: 8, v: true, i: [] }, lunch: oats, dinner: oats } }, PLAN_VERSION);
+    s.prefs.menu.breakfast = ['Idli + Sambar (3)', 'Upma'];
+    expect(upgradePlan(s, TODAY)).toBe(true);
+    expect(s.plan[dkey(TODAY)].breakfast).toMatchObject({ name: 'Idli + Sambar (8)', p: 20 });
+    expect(s.plan[dkey(addDays(TODAY, 1))].breakfast).toMatchObject({ name: 'Idli + Chutney (8)', p: 18 });
+    expect(s.plan[dkey(TODAY)].lunch).toEqual(oats);
+    expect(s.prefs.menu.breakfast).toEqual(['Idli + Sambar (8)', 'Upma']);
+    expect(upgradePlan(s, TODAY)).toBe(false);
   });
 
   it('plans only ADDED dishes once some are added', () => {

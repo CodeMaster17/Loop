@@ -188,7 +188,35 @@ WHERE d.name = 'Idli + Chutney (3)';
 UPDATE dishes SET active = 0 WHERE lower(name) LIKE '%moong dal chilla%';
 `;
 
-export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8];
+// v9: a plate of idli is 8, not 3 (about 2 g of protein each, plus chutney or sambar).
+const V9 = `
+DELETE FROM dishes WHERE name = 'Idli + Chutney (3)' AND EXISTS (SELECT 1 FROM dishes WHERE name = 'Idli + Chutney (8)');
+UPDATE dishes SET name = 'Idli + Chutney (8)', protein_g = 18 WHERE name = 'Idli + Chutney (3)';
+UPDATE dishes SET name = 'Idli + Sambar (8)', protein_g = 20 WHERE name = 'Idli + Sambar (3)';
+`;
+
+// v10: add Bhindi Masala + 3 Roti (lunch) and Bhindi Bhujiya + 2 Roti (lunch and dinner), and remove
+// Bedmi Puri. A new dish starts ADDED only when other dishes for its meals are; otherwise it would
+// become the only one the planner may use there.
+const V10 = `
+INSERT INTO dishes (name, slots, veg, protein_g, active)
+SELECT 'Bhindi Masala + 3 Roti', 2, 1, 12, EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 2) != 0)
+WHERE EXISTS (SELECT 1 FROM dishes) AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Bhindi Masala + 3 Roti');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('okra', 'atta', 'onion', 'tomato')
+WHERE d.name = 'Bhindi Masala + 3 Roti';
+INSERT INTO dishes (name, slots, veg, protein_g, active)
+SELECT 'Bhindi Bhujiya + 2 Roti', 6, 1, 9,
+  EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 2) != 0 AND name <> 'Bhindi Masala + 3 Roti')
+  AND EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 4) != 0)
+WHERE EXISTS (SELECT 1 FROM dishes) AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Bhindi Bhujiya + 2 Roti');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('okra', 'atta', 'onion')
+WHERE d.name = 'Bhindi Bhujiya + 2 Roti';
+UPDATE dishes SET active = 0 WHERE lower(name) LIKE '%bedmi puri%';
+`;
+
+export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10];
 
 /** Bring the database up to the latest schema. Returns the resulting version. */
 export async function migrate(db: Db): Promise<number> {

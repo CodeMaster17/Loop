@@ -46,6 +46,8 @@ export interface Settings {
   cookNum: string;
   diet: Diet;
   protein: number;
+  /** Upper end of the daily protein target; same as `protein` for a single number. */
+  proteinMax?: number;
   lang: Lang;
   reminder: boolean;
   /** Emojis in cook messages (default on). */
@@ -90,4 +92,6 @@ export interface Store {
   mealRules?: MealRules;
   /** date key -> type of day, when it differs from the weekly plan. */
   dayTypes?: Record<string, string>;
+  /** "date|meal" -> how many times you changed that meal's salad. */
+  saladPicks?: Record<string, number>;
 }
