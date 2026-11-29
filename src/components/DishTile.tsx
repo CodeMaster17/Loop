@@ -98,7 +98,7 @@ export function DishTile({ dish, width, placeholderEmoji, onToggle, onWrongPhoto
         </Animated.View>
       </View>
 
-      {img ? <View style={{ marginTop: 8 }}><PhotoCredit credit={img.credit} /></View> : null}
+      {img?.credit ? <View style={{ marginTop: 8 }}><PhotoCredit credit={img.credit} /></View> : null}
     </View>
   );
 }

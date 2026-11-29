@@ -153,6 +153,9 @@ describe('migration v3', () => {
   });
 });
 
+/** Dishes other than the one v8 adds, which has its own tests. */
+const others = async (db: ReturnType<typeof openTestDb>) => (await listDishes(db)).filter((d) => d.name !== 'Idli + Chutney (3)');
+
 describe('migration v5', () => {
   it('hides paratha and dalma on an existing database, keeping the rows and everything else', async () => {
     const db = openTestDb();
@@ -163,10 +166,10 @@ describe('migration v5', () => {
       await db.runAsync('INSERT INTO dishes (name, slots, active) VALUES (?, 4, 1)', name);
     }
     await migrate(db);
-    expect((await listDishes(db)).map((d) => [d.name, d.active])).toEqual([['Dal Makhani + Rice', true]]);
-    const rows = await db.getAllAsync<{ name: string; active: number }>('SELECT name, active FROM dishes WHERE active = 0');
+    expect((await others(db)).map((d) => [d.name, d.active])).toEqual([['Dal Makhani + Rice', true]]);
+    const rows = await db.getAllAsync<{ name: string; active: number }>('SELECT name, active FROM dishes WHERE active = 0 AND name NOT LIKE \'Idli%\'');
     expect(rows).toHaveLength(2);
-    expect((await dishesNeedingPhoto(db, 10)).map((d) => d.name)).toEqual(['Dal Makhani + Rice']);
+    expect((await dishesNeedingPhoto(db, 10)).map((d) => d.name).filter((n) => !n.startsWith('Idli'))).toEqual(['Dal Makhani + Rice']);
   });
 
   it('v6 does the same for poha on a phone already at v5', async () => {
@@ -175,8 +178,38 @@ describe('migration v5', () => {
     await db.execAsync('PRAGMA user_version = 5');
     for (const name of ['Poha with peanuts', 'Chuda (Poha) + curd', 'Vegetable Upma']) await db.runAsync('INSERT INTO dishes (name, slots, active) VALUES (?, 1, 1)', name);
     expect(await migrate(db)).toBe(MIGRATIONS.length);
-    expect((await listDishes(db)).map((d) => d.name)).toEqual(['Vegetable Upma']);
+    expect((await others(db)).map((d) => d.name)).toEqual(['Vegetable Upma']);
     expect(await db.getAllAsync('SELECT id FROM dishes WHERE active = 1')).toHaveLength(1);
+  });
+
+  it('v7 does the same for curd rice only, on a phone already at v6', async () => {
+    const db = openTestDb();
+    for (const sql of MIGRATIONS.slice(0, 6)) await db.execAsync(sql);
+    await db.execAsync('PRAGMA user_version = 6');
+    const keep = ['Besan Chilla + curd', 'Kadhi + Rice', 'Moong Dal Khichdi + curd'];
+    for (const name of [...keep, 'Curd Rice']) await db.runAsync('INSERT INTO dishes (name, slots, active) VALUES (?, 2, 1)', name);
+    expect(await migrate(db)).toBe(MIGRATIONS.length);
+    expect((await others(db)).map((d) => [d.name, d.active])).toEqual(keep.map((n) => [n, true]));
+    expect(await db.getAllAsync('SELECT id FROM dishes WHERE active = 1')).toHaveLength(3);
+  });
+
+  it.each([1, 0])('v8 gives Idli + Chutney the chilla\'s place on an existing phone (added = %s)', async (added) => {
+    const db = openTestDb();
+    await db.execAsync('PRAGMA foreign_keys = ON;');
+    for (const sql of MIGRATIONS.slice(0, 7)) await db.execAsync(sql);
+    await db.execAsync('PRAGMA user_version = 7');
+    await db.runAsync("INSERT INTO ingredients (key, name, buy_mode) VALUES ('idli batter', 'Idli Batter', 'weekly'), ('coconut', 'Coconut', 'weekly')");
+    await db.runAsync("INSERT INTO dishes (name, slots, active) VALUES ('Moong Dal Chilla (2)', 1, ?), ('Besan Chilla', 1, 1)", added);
+    await migrate(db);
+    expect((await listDishes(db)).map((d) => [d.name, d.active, d.proteinG])).toEqual([['Besan Chilla', true, 0], ['Idli + Chutney (3)', added === 1, 8]]);
+    expect(await db.getAllAsync('SELECT * FROM dish_ingredients')).toHaveLength(2);
+  });
+
+  it('v8 leaves a new database empty for the seed, which adds Idli + Chutney once', async () => {
+    const db = await fresh();
+    expect(await listDishes(db)).toHaveLength(0);
+    expect(await seedIfEmpty(db)).toBe(true);
+    expect((await listDishes(db)).filter((d) => d.name === 'Idli + Chutney (3)')).toHaveLength(1);
   });
 
   it('never seeds them on a new database', () => {

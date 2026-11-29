@@ -4,7 +4,7 @@ import type { LibMeal, Recipe } from './types';
 // protein = grams per typical home serving. i = shopping ingredients.
 export const LIB: LibMeal[] = [
   // Breakfast
-  { t: 'breakfast', n: 'Moong Dal Chilla (2)', name: 'Moong Dal Chilla (2)', p: 16, v: true, i: ['moong dal', 'onion', 'coriander', 'green chili'] },
+  { t: 'breakfast', n: 'Idli + Chutney (3)', name: 'Idli + Chutney (3)', p: 8, v: true, i: ['idli batter', 'coconut', 'coriander', 'green chili', 'curry leaves'] },
   { t: 'breakfast', n: 'Besan Chilla + curd', name: 'Besan Chilla + curd', p: 15, v: true, i: ['besan', 'curd', 'onion', 'tomato'] },
   { t: 'breakfast', n: 'Vegetable Upma', name: 'Vegetable Upma', p: 8, v: true, i: ['sooji', 'onion', 'carrot', 'peas'] },
   { t: 'breakfast', n: 'Idli + Sambar (3)', name: 'Idli + Sambar (3)', p: 10, v: true, i: ['idli batter', 'toor dal', 'sambar powder', 'tomato'] },

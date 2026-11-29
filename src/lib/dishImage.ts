@@ -2,6 +2,7 @@
 // otherwise the photo bundled in the app (from Wikimedia Commons), otherwise none.
 import type { ImageSourcePropType } from 'react-native';
 import type { DishPhoto } from '../db/repo';
+import { OWN_DISH_PHOTOS } from '../design/ownDishPhotos';
 import { BUNDLED_DISH_PHOTOS } from '../design/dishPhotoImages';
 
 export type PhotoCreditInfo =
@@ -10,11 +11,13 @@ export type PhotoCreditInfo =
 
 export interface DishImage {
   source: ImageSourcePropType;
-  credit: PhotoCreditInfo;
+  /** Missing for a photo you chose yourself. */
+  credit?: PhotoCreditInfo;
 }
 
 export function hasBundledPhoto(dishName: string): boolean {
-  return !!BUNDLED_DISH_PHOTOS[dishName.trim().toLowerCase()];
+  const k = dishName.trim().toLowerCase();
+  return !!OWN_DISH_PHOTOS[k] || !!BUNDLED_DISH_PHOTOS[k];
 }
 
 /** Photos saved before the 640px change use Unsplash's 400px "small" size; ask for 640px instead. */
@@ -23,6 +26,8 @@ export function sharperUnsplash(url: string): string {
 }
 
 export function dishImage(dishName: string, unsplash?: DishPhoto | null): DishImage | undefined {
+  const own = OWN_DISH_PHOTOS[dishName.trim().toLowerCase()];
+  if (own) return { source: own };
   if (unsplash) return { source: { uri: sharperUnsplash(unsplash.url) }, credit: { kind: 'unsplash', author: unsplash.author, authorUrl: unsplash.authorUrl } };
   const b = BUNDLED_DISH_PHOTOS[dishName.trim().toLowerCase()];
   if (b) return { source: b.source, credit: { kind: 'commons', author: b.author, license: b.license, pageUrl: b.pageUrl } };

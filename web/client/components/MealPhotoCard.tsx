@@ -44,9 +44,13 @@ export function MealPhotoCard({ slotLabel, meal, photo, onSwap }: {
       <div className="clamp2" style={{ color: p.ink, fontSize: 13.5, fontWeight: 500, marginTop: 7, lineHeight: '17px' }}>{meal.name}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3 }}>
         <VegMark veg={meal.v} size={11} />
-        <span style={{ color: p.ink, fontSize: 11.5, fontWeight: 400 }}>{`Protein ${meal.p} g`}</span>
+        <Icon name="flame" size={11} color={p.brand} />
+        <span style={{ color: p.ink, fontSize: 12, fontWeight: 400 }}>{`${meal.p}g`}</span>
+        <span aria-label="Fibre" style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 3 }}>
+          <Icon name="leaf" size={11} color={p.veg} />
+          <span style={{ color: p.inkSoft, fontSize: 12 }}>{`~${Math.round(dishFibre(meal.name, meal.i))}g`}</span>
+        </span>
       </div>
-      <div style={{ color: p.inkSoft, fontSize: 11.5, marginTop: 1, marginLeft: 15 }}>{`Fibre ~${Math.round(dishFibre(meal.name, meal.i))} g`}</div>
     </div>
   );
 }

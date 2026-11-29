@@ -1,7 +1,7 @@
 // Ionicons (the same icon set the native app uses through @expo/vector-icons).
 import {
   IoAdd, IoBasket, IoBasketOutline, IoBook, IoBookOutline, IoCalendar, IoCalendarOutline, IoCheckmark,
-  IoCheckmarkCircle, IoChevronDown, IoChevronUp, IoClose, IoCloseCircle, IoFlame, IoLink, IoLogoWhatsapp,
+  IoCheckmarkCircle, IoChevronDown, IoChevronUp, IoClose, IoCloseCircle, IoFlame, IoLeafOutline, IoLink, IoLogoWhatsapp,
   IoLogoYoutube, IoPlay, IoRestaurant, IoSearch, IoSettingsOutline, IoShuffle, IoWater,
 } from 'react-icons/io5';
 
@@ -20,6 +20,7 @@ const ICONS = {
   close: IoClose,
   'close-circle': IoCloseCircle,
   flame: IoFlame,
+  leaf: IoLeafOutline,
   link: IoLink,
   'logo-whatsapp': IoLogoWhatsapp,
   'logo-youtube': IoLogoYoutube,

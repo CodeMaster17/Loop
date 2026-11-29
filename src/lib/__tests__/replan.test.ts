@@ -87,6 +87,27 @@ describe('upgradePlan', () => {
     expect(s.prefs.menu.breakfast).toEqual(['Upma']);
   });
 
+  it('replaces curd rice, but not other dishes with curd', () => {
+    const khichdi = { name: 'Moong Dal Khichdi + curd', p: 15, v: true, i: ['moong dal', 'curd'] };
+    const s = store({ [dkey(TODAY)]: { breakfast: oats, lunch: { name: 'Curd Rice', p: 9, v: true, i: ['rice', 'curd'] }, dinner: khichdi } }, PLAN_VERSION);
+    s.prefs.menu.lunch = ['Curd Rice', 'Chole + Rice'];
+    expect(upgradePlan(s, TODAY)).toBe(true);
+    expect(isRemovedDish(s.plan[dkey(TODAY)].lunch.name)).toBe(false);
+    expect(s.plan[dkey(TODAY)].dinner).toEqual(khichdi);
+    expect(s.prefs.menu.lunch).toEqual(['Chole + Rice']);
+  });
+
+  it('puts Idli + Chutney where Moong Dal Chilla was, and leaves Besan Chilla', () => {
+    const besan = { name: 'Besan Chilla + curd', p: 15, v: true, i: ['besan', 'curd'] };
+    const s = store({
+      [dkey(TODAY)]: { breakfast: { name: 'Moong Dal Chilla (2)', p: 16, v: true, i: ['moong dal'] }, lunch: oats, dinner: oats },
+      [dkey(addDays(TODAY, 1))]: { breakfast: besan, lunch: oats, dinner: oats },
+    }, PLAN_VERSION);
+    expect(upgradePlan(s, TODAY)).toBe(true);
+    expect(s.plan[dkey(TODAY)].breakfast).toMatchObject({ name: 'Idli + Chutney (3)', p: 8, v: true });
+    expect(s.plan[dkey(addDays(TODAY, 1))].breakfast).toEqual(besan);
+  });
+
   it('plans only ADDED dishes once some are added', () => {
     setAddedDishNames(['Masala Oats', 'Chole + Rice', 'Palak Paneer + 2 Roti']);
     expect(isInRotation('chole + rice')).toBe(true);

@@ -1,13 +1,21 @@
 // One-time upgrades to the saved week plan (the legacy AsyncStorage store).
 // v2: no fish or seafood — drop fish from onboarding choices and re-plan the next 7 days.
 import { isFishDish, isRemovedDish } from '../domain/ingredients';
-import type { DayPlan, Slot, Store } from '../types';
+import { LIB } from '../data';
+import type { DayPlan, Meal, Slot, Store } from '../types';
 import { isAllowedOn } from './activeRules';
 import { addDays, dkey } from './date';
 import { pick, recentNames, seedDay } from './plan';
 import { seedDayFromPrefs } from './prefs';
 
 export const PLAN_VERSION = 2;
+
+/** A removed dish that another one takes the place of, instead of a random pick. */
+function successor(name: string): Meal | null {
+  if (!/moong dal chill?a/i.test(name)) return null;
+  const m = LIB.find((x) => x.name === 'Idli + Chutney (3)');
+  return m ? { name: m.name, p: m.p, v: m.v, i: m.i.slice() } : null;
+}
 
 const SLOTS: Slot[] = ['breakfast', 'lunch', 'dinner'];
 
@@ -52,7 +60,7 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
     for (const slot of SLOTS) {
       const meal = day[slot];
       if (meal && (isFishDish(meal.name, meal.i) || isRemovedDish(meal.name))) {
-        day[slot] = pick(slot, s.settings.diet, [meal.name]);
+        day[slot] = successor(meal.name) ?? pick(slot, s.settings.diet, [meal.name]);
         changed = true;
       }
     }

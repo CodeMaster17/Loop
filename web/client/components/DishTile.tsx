@@ -3,7 +3,6 @@
 import type { Dish } from '../../shared/src/db/repo';
 import { palette as p } from '../../shared/src/design/palette';
 import { HIGH_PROTEIN_G } from '../../shared/src/domain/menuCard';
-import { dishFibre } from '../../shared/src/lib/nutrition';
 import { dishImage } from '../../shared/src/lib/dishImage';
 import { imageUrl } from '../image';
 import { useLongPress } from '../useLongPress';
@@ -51,7 +50,7 @@ export function DishTile({ dish, placeholderEmoji, onToggle, onWrongPhoto, onOpe
           </span>
         ) : null}
         <span style={{ marginLeft: 'auto', background: p.vegSoft, borderRadius: 99, padding: '2px 7px', color: p.vegDeep, fontSize: 11.5, fontWeight: 500 }}>
-          {`${Math.round(dish.proteinG)}g P`}
+          {`${Math.round(dish.proteinG)}g`}
         </span>
       </div>
 
@@ -59,7 +58,7 @@ export function DishTile({ dish, placeholderEmoji, onToggle, onWrongPhoto, onOpe
 
       <div style={{ display: 'flex', alignItems: 'center', marginTop: 8 }}>
         <span className="clamp1" style={{ color: p.inkFaint, fontSize: 11.5, flex: 1 }}>
-          {dish.soak ? `💧 Fibre ~${Math.round(dishFibre(dish.name))} g` : `Fibre ~${Math.round(dishFibre(dish.name))} g`}
+          {dish.soak ? '💧 Soak overnight' : 'protein / serving'}
         </span>
         <button
           type="button"
@@ -78,7 +77,7 @@ export function DishTile({ dish, placeholderEmoji, onToggle, onWrongPhoto, onOpe
         </button>
       </div>
 
-      {img ? <div style={{ marginTop: 8 }}><PhotoCredit credit={img.credit} /></div> : null}
+      {img?.credit ? <div style={{ marginTop: 8 }}><PhotoCredit credit={img.credit} /></div> : null}
     </div>
   );
 }

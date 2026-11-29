@@ -82,7 +82,6 @@ export const DISHES: OnbDish[] = [
   { name: 'Ven Pongal', slot: 'breakfast', cuisines: S, veg: true, p: 12, i: ['rice', 'moong dal', 'ghee'] },
   { name: 'Medu Vada + Sambar', slot: 'breakfast', cuisines: S, veg: true, p: 13, i: ['urad dal', 'toor dal', 'curry leaves'] },
   { name: 'Sambar Rice', slot: 'lunch', cuisines: S, veg: true, p: 14, i: ['rice', 'toor dal', 'mixed vegetables'] },
-  { name: 'Curd Rice', slot: 'lunch', cuisines: S, veg: true, p: 9, i: ['rice', 'curd', 'curry leaves'] },
   { name: 'Rasam Rice', slot: 'lunch', cuisines: S, veg: true, p: 9, i: ['rice', 'toor dal', 'tomato'] },
   { name: 'Bisi Bele Bath', slot: 'lunch', cuisines: S, veg: true, p: 13, i: ['rice', 'toor dal', 'mixed vegetables'] },
   { name: 'Lemon Rice', slot: 'lunch', cuisines: S, veg: true, p: 7, i: ['rice', 'lemon', 'peanuts'] },

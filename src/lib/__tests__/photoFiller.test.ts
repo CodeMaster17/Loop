@@ -44,10 +44,10 @@ function fakeUnsplash(byQuery: Record<string, string[]>, startRemaining = 50) {
 
 describe('fillMissingPhotos', () => {
   it('saves matching photos, pings the download endpoint, and skips non-matches', async () => {
-    const db = await dbWith(['Masala Oats', 'Moong Dal Chilla (2)']);
+    const db = await dbWith(['Masala Oats', 'Besan Chilla (2)']);
     const u = fakeUnsplash({
       'masala oats': ['sliced bread', 'A metal plate of yellow masala oats'],
-      'moong dal cheela': ['a pile of corn'],
+      'besan cheela': ['a pile of corn'],
     });
     let updates = 0;
     const off = onPhotosUpdated(() => { updates += 1; });
@@ -65,7 +65,7 @@ describe('fillMissingPhotos', () => {
   });
 
   it('does not search again for a dish checked recently, but retries after a week', async () => {
-    const db = await dbWith(['Moong Dal Chilla (2)']);
+    const db = await dbWith(['Besan Chilla (2)']);
     const u = fakeUnsplash({});
     await fillMissingPhotos(db, { key: 'k', pauseMs: 0, skipBundled: false, fetchImpl: u.fetchImpl, now: () => NOW });
     expect(await dishesNeedingPhoto(db, 10, 7, NOW)).toHaveLength(0);

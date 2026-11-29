@@ -74,14 +74,14 @@ describe('avoiding foods', () => {
 
   it('never plans an avoided dish, even from ADDED dishes or onboarding picks', () => {
     setActiveRules(r);
-    setAddedDishNames(['Egg Bhurji + 2 Roti', 'Boiled Eggs + Toast (3)', 'Curd Rice']);
-    const prefs = { ...defaultPrefs(), menu: { breakfast: [], lunch: ['Curd Rice'], snacks: [], dinner: [] } };
+    setAddedDishNames(['Egg Bhurji + 2 Roti', 'Boiled Eggs + Toast (3)', 'Moong Dal Khichdi + curd']);
+    const prefs = { ...defaultPrefs(), menu: { breakfast: [], lunch: [], snacks: [], dinner: ['Moong Dal Khichdi + curd'] } };
     for (let n = 0; n < 200; n++) {
       for (const slot of ['breakfast', 'lunch', 'dinner'] as Slot[]) {
         const m = pick(slot, n % 2 ? 'both' : 'nonveg', [], MON);
         expect(isAvoided(r, MON, m.name, m.i)).toBe(false);
       }
-      expect(seedDayFromPrefs(prefs, 'both', MON).lunch.name).not.toBe('Curd Rice');
+      expect(seedDayFromPrefs(prefs, 'both', MON).dinner.name).not.toBe('Moong Dal Khichdi + curd');
     }
   });
 
