@@ -18,6 +18,7 @@ export const LIB: LibMeal[] = [
   { t: 'lunch', n: 'Dal Tadka + 2 Roti + sabzi', name: 'Dal Tadka + 2 Roti + sabzi', p: 18, v: true, i: ['toor dal', 'atta', 'onion', 'mixed vegetables'] },
   { t: 'lunch', n: 'Paneer Bhurji + 2 Roti', name: 'Paneer Bhurji + 2 Roti', p: 23, v: true, i: ['paneer', 'atta', 'onion', 'capsicum'] },
   { t: 'lunch', n: 'Bhindi Masala + 3 Roti', name: 'Bhindi Masala + 3 Roti', p: 12, v: true, i: ['okra', 'atta', 'onion', 'tomato'] },
+  { t: 'lunch', n: 'Mix Veg Sabzi + 3 Roti', name: 'Mix Veg Sabzi + 3 Roti', p: 15, v: true, i: ['mixed vegetables', 'atta', 'onion', 'tomato'] },
   { t: 'lunch', n: 'Bhindi Bhujiya + 2 Roti', name: 'Bhindi Bhujiya + 2 Roti', p: 9, v: true, i: ['okra', 'atta', 'onion'] },
   { t: 'lunch', n: 'Soya Chunk Curry + Rice', name: 'Soya Chunk Curry + Rice', p: 28, v: true, i: ['soya chunks', 'rice', 'onion', 'tomato'] },
   { t: 'lunch', n: 'Chana Dal + Rice', name: 'Chana Dal + Rice', p: 17, v: true, i: ['chana dal', 'rice', 'onion', 'ginger'] },

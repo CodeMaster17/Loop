@@ -1,3 +1,4 @@
+import { OWN_DISH_PHOTOS } from '../../design/ownDishPhotos';
 import { collectSeedDishes } from '../../db/seed';
 import { dishImage, hasBundledPhoto, sharperUnsplash } from '../dishImage';
 
@@ -34,4 +35,9 @@ it('uses your own photo first, with no one else credited', () => {
   const img = dishImage('Idli + Chutney (8)', unsplash)!;
   expect(img.source).not.toEqual({ uri: 'https://x/u' });
   expect(img.credit).toBeUndefined();
+});
+
+it('every photo of your own belongs to a dish that exists', () => {
+  const names = new Set(collectSeedDishes().map((d) => d.name.toLowerCase()));
+  expect(Object.keys(OWN_DISH_PHOTOS).filter((n) => !names.has(n))).toEqual([]);
 });

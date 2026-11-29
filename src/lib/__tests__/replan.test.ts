@@ -120,6 +120,16 @@ describe('upgradePlan', () => {
     expect(upgradePlan(s, TODAY)).toBe(false);
   });
 
+  it('renames a saved Uttapam with its new ingredients', () => {
+    const s = store({ [dkey(TODAY)]: { breakfast: oats, lunch: oats, dinner: { name: 'Uttapam', p: 10, v: true, i: ['dosa batter'] } } }, PLAN_VERSION);
+    s.prefs.menu.dinner = ['Uttapam'];
+    expect(upgradePlan(s, TODAY)).toBe(true);
+    expect(s.plan[dkey(TODAY)].dinner).toMatchObject({ name: 'Uttapam + Chutney', p: 10, v: true });
+    expect(s.plan[dkey(TODAY)].dinner.i).toContain('coconut');
+    expect(s.prefs.menu.dinner).toEqual(['Uttapam + Chutney']);
+    expect(upgradePlan(s, TODAY)).toBe(false);
+  });
+
   it('plans only ADDED dishes once some are added', () => {
     setAddedDishNames(['Masala Oats', 'Chole + Rice', 'Palak Paneer + 2 Roti']);
     expect(isInRotation('chole + rice')).toBe(true);

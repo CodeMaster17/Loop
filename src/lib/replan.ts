@@ -2,6 +2,7 @@
 // v2: no fish or seafood — drop fish from onboarding choices and re-plan the next 7 days.
 import { isFishDish, isRemovedDish } from '../domain/ingredients';
 import { LIB } from '../data';
+import { DISHES } from '../data/cuisines';
 import type { DayPlan, Meal, Slot, Store } from '../types';
 import { isAllowedOn } from './activeRules';
 import { addDays, dkey } from './date';
@@ -14,13 +15,20 @@ export const PLAN_VERSION = 2;
 const RENAMED: Record<string, string> = {
   'Idli + Chutney (3)': 'Idli + Chutney (8)',
   'Idli + Sambar (3)': 'Idli + Sambar (8)',
+  Uttapam: 'Uttapam + Chutney',
 };
+
+function dishNamed(name: string): Meal | null {
+  const lib = LIB.find((x) => x.name === name);
+  if (lib) return { name, p: lib.p, v: lib.v, i: lib.i.slice() };
+  const d = DISHES.find((x) => x.name === name);
+  return d ? { name, p: d.p, v: d.veg, i: d.i.slice() } : null;
+}
 
 /** A removed dish that another one takes the place of, instead of a random pick. */
 function successor(name: string): Meal | null {
   if (!/moong dal chill?a/i.test(name)) return null;
-  const m = LIB.find((x) => x.name === 'Idli + Chutney (8)');
-  return m ? { name: m.name, p: m.p, v: m.v, i: m.i.slice() } : null;
+  return dishNamed('Idli + Chutney (8)');
 }
 
 /** 60 g was only the old default: move it to 130–140 g once. A target you pick has proteinMax, so it stays. */
@@ -73,9 +81,9 @@ export function upgradePlan(s: Store, today: Date = new Date()): boolean {
   for (const day of Object.values(s.plan)) {
     for (const slot of SLOTS) {
       const meal = day[slot];
-      const renamed = meal && LIB.find((x) => x.name === RENAMED[meal.name]);
+      const renamed = meal && RENAMED[meal.name];
       if (renamed) {
-        day[slot] = { name: renamed.name, p: renamed.p, v: renamed.v, i: renamed.i.slice() };
+        day[slot] = dishNamed(renamed) ?? { ...meal, name: renamed };
         changed = true;
       }
       if (meal && (isFishDish(meal.name, meal.i) || isRemovedDish(meal.name))) {

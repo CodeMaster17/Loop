@@ -91,7 +91,7 @@ export const DISHES: OnbDish[] = [
   { name: 'Filter Coffee + Biscuit', slot: 'snacks', cuisines: S, veg: true, p: 4, i: ['milk', 'coffee', 'sugar'] },
   { name: 'Ragi Mudde + Saaru', slot: 'dinner', cuisines: S, veg: true, p: 12, i: ['ragi flour', 'toor dal', 'tomato'] },
   { name: 'Set Dosa + Chutney', slot: 'dinner', cuisines: S, veg: true, p: 9, i: ['dosa batter', 'coconut', 'coriander'] },
-  { name: 'Uttapam', slot: 'dinner', cuisines: S, veg: true, p: 10, i: ['dosa batter', 'onion', 'tomato'] },
+  { name: 'Uttapam + Chutney', slot: 'dinner', cuisines: S, veg: true, p: 10, i: ['dosa batter', 'onion', 'tomato', 'coconut'] },
   { name: 'Adai + Avial', slot: 'dinner', cuisines: S, veg: true, p: 16, i: ['mixed dal', 'mixed vegetables', 'coconut'] },
   { name: 'Tomato Rice', slot: 'dinner', cuisines: S, veg: true, p: 8, i: ['rice', 'tomato', 'onion'] },
 

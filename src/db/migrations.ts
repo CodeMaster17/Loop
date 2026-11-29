@@ -228,7 +228,21 @@ SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('eggs', 'rice', 
 WHERE d.name = 'Egg Curry Masala (3 eggs) + Rice';
 `;
 
-export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11];
+// v12: Uttapam is served with chutney, and add Mix Veg Sabzi + 3 Roti for lunch, ADDED only beside
+// other ADDED lunches (see v10).
+const V12 = `
+UPDATE dishes SET name = 'Uttapam + Chutney' WHERE name = 'Uttapam' AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Uttapam + Chutney');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key = 'coconut' WHERE d.name = 'Uttapam + Chutney';
+INSERT INTO dishes (name, slots, veg, protein_g, active)
+SELECT 'Mix Veg Sabzi + 3 Roti', 2, 1, 15, EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 2) != 0)
+WHERE EXISTS (SELECT 1 FROM dishes) AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Mix Veg Sabzi + 3 Roti');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('mixed vegetables', 'atta', 'onion', 'tomato')
+WHERE d.name = 'Mix Veg Sabzi + 3 Roti';
+`;
+
+export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12];
 
 /** Bring the database up to the latest schema. Returns the resulting version. */
 export async function migrate(db: Db): Promise<number> {

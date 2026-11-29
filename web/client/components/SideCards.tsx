@@ -39,7 +39,7 @@ export function SideCards({ dateKey, add }: { dateKey: string; add: Record<AddSl
       <button type="button" className="press" data-testid="salad" aria-label={`${type.name} with ${slot}. Tap to change`} onClick={() => nextSalad(dateKey, slot)} style={card}>
         <span style={{ position: 'absolute', top: 6, right: 6 }}><Icon name="shuffle" size={12} color={p.inkFaint} /></span>
         <img src={imageUrl(GROCERY_ICON_IMAGES[type.icon])} alt="" style={{ width: 44, height: 44, objectFit: 'contain' }} />
-        <span className="clamp2" style={nameStyle}>{type.name}</span>
+        <span className="clamp2" style={{ ...nameStyle, WebkitLineClamp: 3 }}>{type.name}</span>
         <span style={sub}>{`${type.protein}g · ~${type.fibre}g fibre`}</span>
       </button>
     );
