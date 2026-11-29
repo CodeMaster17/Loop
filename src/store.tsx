@@ -33,6 +33,11 @@ export function freshStore(): Store {
   return store;
 }
 
+/** Tell the planner what you have every day, and the salads and extras you chose. */
+function applyDaily(s: Pick<Store, 'settings' | 'saladPicks' | 'extras'>): void {
+  setActiveDaily({ ...dailyOf(s.settings), saladPicks: s.saladPicks, extras: s.extras });
+}
+
 export interface StoreApi {
   store: Store;
   newPlan: () => void;
@@ -53,6 +58,8 @@ export interface StoreApi {
   setMealRules: (rules: MealRules | null) => void;
   /** Say what type of day a date is, or null to follow the weekly plan. */
   setDayType: (key: string, type: string | null) => void;
+  /** Add an extra to a day, or take it off. */
+  toggleExtra: (key: string, name: string) => void;
   /** Put the dish you chose in a meal. */
   setMeal: (key: string, slot: Slot, meal: Meal) => void;
   /** Choose the side salad for one meal, by name. */
@@ -85,7 +92,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
             if (!s.done) s.done = {};
             if (typeof s.onboarded !== 'boolean') s.onboarded = false;
             if (!s.prefs) s.prefs = defaultPrefs();
-            setActiveDaily({ ...dailyOf(s.settings), saladPicks: s.saladPicks });
+            applyDaily(s);
             setActiveRules(s.mealRules, s.dayTypes);
             const upgraded = upgradePlan(s);
             const followed = followRules(s) > 0;
@@ -99,7 +106,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
         /* fall through to fresh */
       }
       const fs = freshStore();
-      setActiveDaily(dailyOf(fs.settings));
+      applyDaily(fs);
       setStore(fs);
       AsyncStorage.setItem(KEY, JSON.stringify(fs)).catch(() => {});
     })();
@@ -178,7 +185,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
     toggleGroceryDone: (item) => commit((n) => { n.done[item] = !n.done[item]; }),
     setLang: (lang) => commit((n) => { n.settings.lang = lang; }),
     updateSettings: (patch) => {
-      setActiveDaily({ ...dailyOf({ ...store.settings, ...patch }), saladPicks: store.saladPicks });
+      applyDaily({ ...store, settings: { ...store.settings, ...patch } });
       commit((n) => { Object.assign(n.settings, patch); });
     },
     setReminder: async (on) => {
@@ -218,6 +225,14 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
         n.made = made;
       });
     },
+    toggleExtra: (key, name) => {
+      // Extras go with the dinner tick; once that's made, the day is closed.
+      if (store.made?.[madeKey(key, 'dinner')]) return;
+      const now = store.extras?.[key] ?? [];
+      const extras = { ...store.extras, [key]: now.includes(name) ? now.filter((n) => n !== name) : [...now, name] };
+      applyDaily({ ...store, extras });
+      commit((n) => { n.extras = extras; });
+    },
     setMeal: (key, slot, meal) => commit((n) => {
       if (!n.plan[key] || n.made?.[madeKey(key, slot)]) return;
       n.plan[key][slot] = { name: meal.name, p: meal.p, v: meal.v, i: meal.i.slice() };
@@ -227,7 +242,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
       const day = store.plan[key];
       if (!day || store.made?.[madeKey(key, slot)]) return;
       const k = saladKey(key, slot);
-      const applyPicks = (saladPicks: Record<string, number> | undefined) => setActiveDaily({ ...dailyOf(store.settings), saladPicks });
+      const applyPicks = (saladPicks: Record<string, number> | undefined) => applyDaily({ ...store, saladPicks });
       // The salad is kept as a number of steps from the day's own; find the one that gives this name.
       for (let step = 0; step < SALADS.length; step++) {
         const next = { ...store.saladPicks, [k]: step };

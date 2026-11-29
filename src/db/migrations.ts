@@ -242,7 +242,32 @@ SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('mixed vegetable
 WHERE d.name = 'Mix Veg Sabzi + 3 Roti';
 `;
 
-export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12];
+// v13: add Toor Dal + Rice for lunch and dinner, ADDED under the same condition as v10.
+const V13 = `
+INSERT INTO dishes (name, slots, veg, protein_g, active)
+SELECT 'Toor Dal + Rice', 6, 1, 14,
+  EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 2) != 0)
+  AND EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 4) != 0)
+WHERE EXISTS (SELECT 1 FROM dishes) AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Toor Dal + Rice');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('toor dal', 'rice', 'onion', 'tomato')
+WHERE d.name = 'Toor Dal + Rice';
+`;
+
+// v14: add Aloo Gobi Curry + Rice (ADDED under the same condition as v10), remove Mix Veg + Dal + Roti.
+const V14 = `
+UPDATE dishes SET active = 0 WHERE lower(name) LIKE '%mix veg + dal%';
+INSERT INTO dishes (name, slots, veg, protein_g, active)
+SELECT 'Aloo Gobi Curry + Rice', 6, 1, 8,
+  EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 2) != 0)
+  AND EXISTS (SELECT 1 FROM dishes WHERE active = 1 AND (slots & 4) != 0)
+WHERE EXISTS (SELECT 1 FROM dishes) AND NOT EXISTS (SELECT 1 FROM dishes WHERE name = 'Aloo Gobi Curry + Rice');
+INSERT OR IGNORE INTO dish_ingredients (dish_id, ingredient_id)
+SELECT d.id, i.id FROM dishes d JOIN ingredients i ON i.key IN ('potato', 'cauliflower', 'rice', 'onion', 'tomato')
+WHERE d.name = 'Aloo Gobi Curry + Rice';
+`;
+
+export const MIGRATIONS: string[] = [V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14];
 
 /** Bring the database up to the latest schema. Returns the resulting version. */
 export async function migrate(db: Db): Promise<number> {

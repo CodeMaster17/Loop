@@ -18,7 +18,7 @@ export interface CookMessageInput {
   videos: Record<string, string>;
   emoji: boolean;
   /** What to put in water that night, for the next day's meals. */
-  soak?: { slot: 'breakfast' | 'lunch' | 'dinner'; items: string[] }[];
+  soak?: { slot: 'breakfast' | 'lunch' | 'dinner' | 'snack'; items: string[] }[];
   /** Foods to add (from your meal rules), by meal. */
   add?: Partial<Record<'breakfast' | 'lunch' | 'dinner' | 'snack' | 'preGym', string[]>>;
 }
@@ -46,8 +46,8 @@ function heading(i: CookMessageInput): string {
 }
 
 const NEXT_DAY = {
-  english: { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' },
-  hinglish: { breakfast: 'nashta', lunch: 'lunch', dinner: 'raat ka khana' },
+  english: { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'snack' },
+  hinglish: { breakfast: 'nashta', lunch: 'lunch', dinner: 'raat ka khana', snack: 'snack' },
 } as const;
 
 /** "Tonight, please soak: rajma (tomorrow's lunch)" */

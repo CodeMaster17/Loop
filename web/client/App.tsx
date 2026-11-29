@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 // from the tap (iOS only allows that during a user gesture).
 import '../shims/expo-notifications';
 import { getDb } from '../shared/src/db/open';
-import { OWN_DISH_PHOTOS } from '../shared/src/design/ownDishPhotos';
+import { EXTRA_PHOTOS, OWN_DISH_PHOTOS } from '../shared/src/design/ownDishPhotos';
 import { BUNDLED_DISH_PHOTOS } from '../shared/src/design/dishPhotoImages';
 import { GROCERY_ICON_IMAGES } from '../shared/src/design/groceryIconImages';
 import { palette as c } from '../shared/src/design/palette';
@@ -42,6 +42,7 @@ export default function App() {
     registerServiceWorker([
       ...Object.values(BUNDLED_DISH_PHOTOS).map((b) => imageUrl(b.source)),
       ...Object.values(OWN_DISH_PHOTOS).map(imageUrl),
+      ...Object.values(EXTRA_PHOTOS).map(imageUrl),
       ...Object.values(GROCERY_ICON_IMAGES).map(imageUrl),
     ]);
     // Ask the browser not to clear Rasoi's data when space runs low.

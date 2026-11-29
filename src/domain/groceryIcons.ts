@@ -20,7 +20,7 @@ const EXACT: Record<string, GroceryIcon> = {
   'mixed vegetables': 'chopped-vegetables', milk: 'milk', curd: 'yogurt', paneer: 'paneer', chhena: 'paneer',
   butter: 'butter', ghee: 'ghee', eggs: 'egg', chicken: 'chicken-raw', fish: 'fish', tofu: 'tofu',
   bread: 'bread-white', rice: 'rice', 'idli batter': 'rice', 'dosa batter': 'rice', rajma: 'red-beans',
-  chole: 'chickpea', 'moong sprouts': 'sprout', peanuts: 'peanut', poha: 'puffed-rice-snack',
+  chole: 'chickpea', 'kala chana': 'chickpea', chana: 'chickpea', 'moong sprouts': 'sprout', peanuts: 'peanut', poha: 'puffed-rice-snack',
   'puffed rice': 'puffed-rice-snack', oats: 'oats', 'soya chunks': 'soya-beans', salt: 'salt', sugar: 'sugar',
   tea: 'tea', coffee: 'filter-coffee', oil: 'vegetable-oil', mustard: 'mustard', turmeric: 'turmeric-powder',
   'garam masala': 'spice-blends', 'sambar powder': 'spice-blends', cumin: 'spice-rack', tamarind: 'tamarind-pod',

@@ -51,6 +51,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
   const add = adds ? Object.fromEntries(
     (Object.keys(adds) as AddSlot[]).map((s2) => [s2, adds[s2].filter((x) => x.cook).map((x) => x.name)]),
   ) : undefined;
+  const next = ctx.key ? shiftKey(ctx.key, 1) : null;
   const text = ctx.kind === 'grocery'
     ? ctx.text ?? buildGroceryMessage(store.plan, store.done)
     : plan
@@ -63,7 +64,7 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
         meals: { breakfast: plan.breakfast.name, lunch: plan.lunch.name, dinner: plan.dinner.name },
         videos,
         emoji,
-        soak: ctx.key ? soakTasks(store.plan[shiftKey(ctx.key, 1)]) : [],
+        soak: next && store.plan[next] ? soakTasks(store.plan[next], dayAdds(next, store.plan[next])) : [],
         add,
       })
       : '';

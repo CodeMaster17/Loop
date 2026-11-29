@@ -3,6 +3,7 @@
 // Pure and generic: the rules themselves are the user's own data and stay on their device.
 import type { Meal, Slot } from '../types';
 import { isRemovedDish } from './ingredients';
+import { EXTRAS } from './extras';
 import { saladFor, saladKey, SALADS } from './salads';
 
 export type Range = [number, number];
@@ -242,6 +243,8 @@ export interface Daily {
   salad?: boolean;
   /** salads you changed (see domain/salads.ts) */
   saladPicks?: Record<string, number>;
+  /** extras added to a date (see domain/extras.ts) */
+  extras?: Record<string, string[]>;
 }
 
 export const SHAKE = 'Protein shake';
@@ -257,12 +260,14 @@ export function dailyPortions(
   };
   const shake: Portion[] = daily.powder
     ? [{ name: SHAKE, protein: daily.powder, fibre: 0, items: [], cook: false, unlessDish: [] }] : [];
-  return { breakfast: shake, lunch: salad('lunch'), dinner: salad('dinner'), snack: [], preGym: [] };
+  const extras: Portion[] = EXTRAS.filter((x) => daily.extras?.[key]?.includes(x.name) && allowed(x.name, x.items))
+    .map((x) => ({ name: x.name, protein: x.protein, fibre: x.fibre, items: x.items, cook: true, unlessDish: [] }));
+  return { breakfast: shake, lunch: salad('lunch'), dinner: salad('dinner'), snack: extras, preGym: [] };
 }
 
-/** True for the shake or a side salad, which have their own cards. */
+/** True for the shake, a side salad or an extra, which have their own cards. */
 export function isDailyPortion(p: Portion): boolean {
-  return p.name === SHAKE || SALADS.some((x) => x.name === p.name);
+  return p.name === SHAKE || SALADS.some((x) => x.name === p.name) || EXTRAS.some((x) => x.name === p.name);
 }
 
 /** A plan's own shake, left out when the daily powder is already counted. */
@@ -309,7 +314,7 @@ export function applyDayRules(rules: MealRules, key: string, meals: Record<Slot,
   const add: Record<AddSlot, Portion[]> = { breakfast: [], lunch: [], dinner: [], snack: [], preGym: [] };
   for (const f of [...rules.always, ...type.add]) if (fits(f, f.slot)) add[f.slot].push(f);
   const everyDay = dailyPortions(daily, key, meals, (n, items) => !isAvoided(rules, key, n, items));
-  (['breakfast', 'lunch', 'dinner'] as const).forEach((slot) => add[slot].unshift(...everyDay[slot]));
+  (['breakfast', 'lunch', 'dinner', 'snack'] as const).forEach((slot) => add[slot].unshift(...everyDay[slot]));
   if (rules.preGym?.dayTypes.includes(typeKey)) {
     const ok = rules.preGym.options.filter((p) => fits(p, 'preGym'));
     if (ok.length) add.preGym.push(ok[turn % ok.length]);

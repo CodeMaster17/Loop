@@ -95,6 +95,8 @@ export interface Store {
   dayTypes?: Record<string, string>;
   /** "date|meal" -> what was used, for meals ticked as made (see domain/made.ts). */
   made?: Record<string, MadeMeal>;
+  /** date key -> names of the extras added that day (domain/extras.ts). */
+  extras?: Record<string, string[]>;
   /** "date|meal" -> how many times you changed that meal's salad. */
   saladPicks?: Record<string, number>;
 }

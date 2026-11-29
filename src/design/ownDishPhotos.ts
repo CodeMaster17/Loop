@@ -11,5 +11,13 @@ export const OWN_DISH_PHOTOS: Record<string, ImageSourcePropType> = {
   'uttapam + chutney': require('../../assets/dishes/own-uttapam-chutney.jpg'),
   'mix veg sabzi + 3 roti': require('../../assets/dishes/own-mix-veg.jpg'),
   'mix veg + 2 roti': require('../../assets/dishes/own-mix-veg.jpg'),
+  'aloo gobi curry + rice': require('../../assets/dishes/own-aloo-gobi-curry.jpg'),
+  'toor dal + rice': require('../../assets/dishes/own-toor-dal.jpg'),
+  'chana dal + rice': require('../../assets/dishes/own-chana-dal.jpg'),
   'idli + chutney (8)': require('../../assets/dishes/own-idli-chutney.jpg'),
+};
+
+/** Photos for extras (domain/extras.ts), by name. */
+export const EXTRA_PHOTOS: Record<string, ImageSourcePropType> = {
+  'Boiled chana with onion, tomato': require('../../assets/dishes/own-boiled-chana.jpg'),
 };

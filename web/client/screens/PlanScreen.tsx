@@ -11,6 +11,7 @@ import { dailyOf, dayAdds, dayRules, proteinGoal } from '../../shared/src/lib/ac
 import { dayProtein } from '../../shared/src/lib/plan';
 import { useStore } from '../../shared/src/store';
 import type { DayPlan, Slot } from '../../shared/src/types';
+import { ExtrasRow } from '../components/ExtrasRow';
 import { SideCards } from '../components/SideCards';
 import { DayRulesCard } from '../components/DayRulesCard';
 import { MealPhotoCard } from '../components/MealPhotoCard';
@@ -44,10 +45,11 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
   const byDay = useMemo(
     () => Object.fromEntries(planDays(new Date(), 7).map((d) => [d.key, rules ? dayRules(d.key, store.plan[d.key]) : null])),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dayRules reads the daily foods and day types set with the store
-    [rules, store.plan, powder, salad, store.saladPicks, store.dayTypes],
+    [rules, store.plan, powder, salad, store.saladPicks, store.extras, store.dayTypes],
   );
   const avg = averageProtein(days.map((d) => byDay[d.key]?.protein ?? dailyTotal(d.key)));
 
+  const soakFor = (key: string) => (store.plan[key] ? soakTasks(store.plan[key], byDay[key]?.add ?? dayAdds(key, store.plan[key])) : []);
   const fibreOf = (key: string) => {
     const add = byDay[key]?.add ?? dayAdds(key, store.plan[key]);
     return sumFibre([
@@ -95,12 +97,13 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
                 />
               ))}
             </div>
-            <SoakBanner when={d.isToday ? 'Tonight' : `${d.label} night`} strong={d.isToday} tasks={soakTasks(store.plan[shiftKey(d.key, 1)])} />
+            <SoakBanner when={d.isToday ? 'Tonight' : `${d.label} night`} strong={d.isToday} tasks={soakFor(shiftKey(d.key, 1))} />
             <SideCards
               dateKey={d.key}
               add={dr?.add ?? dayAdds(d.key, plan)}
               onPickSalad={(slot) => setPick({ key: d.key, slot, kind: 'salad', current: (dr?.add ?? dayAdds(d.key, plan))[slot].find((x) => SALADS.some((t) => t.name === x.name))?.name ?? '' })}
             />
+            <ExtrasRow dateKey={d.key} />
             {rules && dr ? <DayRulesCard dateKey={d.key} rules={rules} day={dr} /> : null}
           </section>
         );

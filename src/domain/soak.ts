@@ -3,7 +3,7 @@ import type { DayPlan, Slot } from '../types';
 import { ingredientKey, soakIngredient } from './ingredients';
 
 export interface SoakTask {
-  slot: Slot;
+  slot: Slot | 'snack';
   dish: string;
   items: string[];
 }
@@ -15,10 +15,14 @@ export function soakItems(ingredients: string[]): string[] {
   return [...new Set(out)];
 }
 
-/** What to soak the night before this day. */
-export function soakTasks(day: DayPlan | undefined): SoakTask[] {
+type Adds = Partial<Record<Slot | 'snack' | 'preGym', { name: string; items: string[] }[]>>;
+
+/** What to soak the night before this day: its dishes, and anything added to them. */
+export function soakTasks(day: DayPlan | undefined, adds: Adds = {}): SoakTask[] {
   if (!day) return [];
-  return (['breakfast', 'lunch', 'dinner'] as const)
-    .map((slot) => ({ slot, dish: day[slot].name, items: soakItems(day[slot].i) }))
-    .filter((t) => t.items.length > 0);
+  const meals: SoakTask[] = (['breakfast', 'lunch', 'dinner'] as const)
+    .map((slot) => ({ slot, dish: day[slot].name, items: soakItems([...day[slot].i, ...(adds[slot] ?? []).flatMap((a) => a.items)]) }));
+  const extras = [...(adds.snack ?? []), ...(adds.preGym ?? [])].filter((a) => soakItems(a.items).length > 0);
+  if (extras.length) meals.push({ slot: 'snack', dish: extras.map((a) => a.name).join(', '), items: soakItems(extras.flatMap((a) => a.items)) });
+  return meals.filter((t) => t.items.length > 0);
 }
