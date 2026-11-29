@@ -50,6 +50,10 @@ export interface Settings {
   reminder: boolean;
   /** Emojis in cook messages (default on). */
   emoji?: boolean;
+  /** Protein (g) from protein powder each day; 0 = none. Missing = the default. */
+  powder?: number;
+  /** Salad with lunch and dinner (default on). */
+  salad?: boolean;
 }
 
 /** Preferences captured during onboarding. */

@@ -6,7 +6,7 @@ import { palette as p } from '../../shared/src/design/palette';
 import { buildCookMessage, defaultPart, type MessagePart } from '../../shared/src/domain/cookMessage';
 import { planDays } from '../../shared/src/domain/planDays';
 import { useDishVideos } from '../../shared/src/hooks/useDishVideos';
-import { dayRules } from '../../shared/src/lib/activeRules';
+import { dayAdds } from '../../shared/src/lib/activeRules';
 import { buildGroceryMessage } from '../../shared/src/lib/messages';
 import { useStore } from '../../shared/src/store';
 import type { AddSlot } from '../../shared/src/domain/mealRules';
@@ -43,9 +43,9 @@ function SendBody({ ctx, onClose }: { ctx: SendCtx; onClose: () => void }) {
 
   const plan = ctx.key ? store.plan[ctx.key] : undefined;
   // What the cook should add; things you handle yourself (cook: false) are left out.
-  const dr = store.mealRules && ctx.key ? dayRules(ctx.key, plan) : null;
-  const add = dr ? Object.fromEntries(
-    (Object.keys(dr.add) as AddSlot[]).map((s2) => [s2, dr.add[s2].filter((x) => x.cook).map((x) => x.name)]),
+  const adds = ctx.key && plan ? dayAdds(ctx.key, plan) : null;
+  const add = adds ? Object.fromEntries(
+    (Object.keys(adds) as AddSlot[]).map((s2) => [s2, adds[s2].filter((x) => x.cook).map((x) => x.name)]),
   ) : undefined;
   const text = ctx.kind === 'grocery'
     ? buildGroceryMessage(store.plan, store.done)

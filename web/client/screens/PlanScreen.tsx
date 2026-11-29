@@ -4,7 +4,7 @@
 import { palette as p } from '../../shared/src/design/palette';
 import { averageProtein, planDays } from '../../shared/src/domain/planDays';
 import { useDishPhotos } from '../../shared/src/hooks/useDishPhotos';
-import { dayRules } from '../../shared/src/lib/activeRules';
+import { dailyOf, dayAdds, dayRules } from '../../shared/src/lib/activeRules';
 import { dayProtein } from '../../shared/src/lib/plan';
 import { useStore } from '../../shared/src/store';
 import type { DayPlan, Slot } from '../../shared/src/types';
@@ -27,20 +27,29 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
   const photos = useDishPhotos();
   const target = store.settings.protein;
 
+  const { powder, salad } = dailyOf(store.settings);
   const rules = store.mealRules;
   const days = planDays(new Date(), 7).filter((d) => store.plan[d.key]);
   // Recomputed only when something it depends on changes (the store is replaced on each change).
   const byDay = useMemo(
     () => Object.fromEntries(planDays(new Date(), 7).map((d) => [d.key, rules ? dayRules(d.key, store.plan[d.key]) : null])),
-    [rules, store.plan],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dayRules reads the daily foods and day types set with the store
+    [rules, store.plan, powder, salad, store.dayTypes],
   );
-  const avg = averageProtein(days.map((d) => byDay[d.key]?.protein ?? dayProtein(store.plan[d.key])));
+  const avg = averageProtein(days.map((d) => byDay[d.key]?.protein ?? dayProtein(store.plan[d.key]) + powder));
 
-  const fibreOf = (key: string) => sumFibre([
-    ...SLOTS.map((s) => mealFibre(store.plan[key][s.slot], byDay[key]?.add[s.slot])),
-    mealFibre(null, byDay[key]?.add.snack),
-    mealFibre(null, byDay[key]?.add.preGym),
-  ]);
+  const fibreOf = (key: string) => {
+    const add = byDay[key]?.add ?? dayAdds(key, store.plan[key]);
+    return sumFibre([
+      ...SLOTS.map((s) => mealFibre(store.plan[key][s.slot], add[s.slot])), mealFibre(null, add.snack), mealFibre(null, add.preGym),
+    ]);
+  };
+  // Without a plan: one line for what you have every day.
+  const extrasLine = (key: string) => {
+    const add = dayAdds(key, store.plan[key]);
+    const meals = (['lunch', 'dinner'] as const).filter((m) => add[m].length > 0);
+    return [powder ? `Protein powder ${powder} g` : '', meals.length ? `Salad with ${meals.join(' and ')}` : ''].filter(Boolean).join(' · ');
+  };
 
   return (
     <div>
@@ -52,7 +61,7 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
       {days.map((d) => {
         const plan = store.plan[d.key] as DayPlan;
         const dr = byDay[d.key];
-        const total = dr?.protein ?? dayProtein(plan);
+        const total = dr?.protein ?? dayProtein(plan) + powder;
         const goal = dr ? `${dr.type.protein[0]}–${dr.type.protein[1]}` : `${target}`;
         const met = total >= (dr ? dr.type.protein[0] : target);
         return (
@@ -80,6 +89,7 @@ export function PlanScreen({ onSend }: { onSend: (key: string) => void }) {
                 />
               ))}
             </div>
+            {!dr && extrasLine(d.key) ? <p style={{ color: p.inkSoft, fontSize: 12, margin: `8px ${GUTTER}px 0` }}>{`+ ${extrasLine(d.key)}`}</p> : null}
             {rules && dr ? <DayRulesCard dateKey={d.key} rules={rules} day={dr} /> : null}
           </section>
         );

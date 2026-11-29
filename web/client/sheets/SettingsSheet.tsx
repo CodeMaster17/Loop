@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { palette as c } from '../../shared/src/design/palette';
+import { dailyOf } from '../../shared/src/lib/activeRules';
 import { useStore } from '../../shared/src/store';
 import type { Diet } from '../../shared/src/types';
-import { Btn, Sheet } from '../components/ui';
+import { Btn, Sheet, Switch } from '../components/ui';
 import { MealRulesForm } from './MealRulesForm';
 import { isInstalled, pushSupported } from '../push';
 
+const POWDER_STEPS = [0, 20, 24, 30, 48];
 const PROTEIN_STEPS = [45, 60, 75, 90, 110];
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -25,6 +27,8 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
   const [num, setNum] = useState(s.cookNum);
   const [diet, setDiet] = useState<Diet>(s.diet);
   const [protein, setProtein] = useState<number>(s.protein);
+  const [powder, setPowder] = useState<number>(dailyOf(s).powder);
+  const [salad, setSalad] = useState<boolean>(dailyOf(s).salad);
   const [reminder, setReminderState] = useState<boolean>(s.reminder);
 
   const field: React.CSSProperties = { width: '100%', border: `1px solid ${c.line}`, background: c.surface2, color: c.ink, borderRadius: 11, padding: '12px 13px', fontSize: 15 };
@@ -65,6 +69,18 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
+      <span style={lbl}>{powder ? `Protein powder each day — ${powder} g protein` : 'Protein powder each day — none'}</span>
+      <div style={{ display: 'flex', gap: 6 }}>
+        {POWDER_STEPS.map((g) => (
+          <button key={g} type="button" aria-pressed={powder === g} onClick={() => setPowder(g)} style={pick(powder === g)}>{g || 'Off'}</button>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 14 }}>
+        <span style={{ color: c.ink, fontSize: 14 }}>Salad with lunch and dinner</span>
+        <Switch value={salad} onChange={setSalad} label="Salad with lunch and dinner" />
+      </div>
+
       <button
         type="button"
         role="switch"
@@ -84,7 +100,7 @@ function SettingsForm({ onClose }: { onClose: () => void }) {
 
       <MealRulesForm />
 
-      <Btn label="Save" kind="primary" icon="checkmark" onPress={() => { updateSettings({ cookName: name.trim(), cookNum: num.trim(), diet, protein }); onClose(); }} style={{ marginTop: 18 }} />
+      <Btn label="Save" kind="primary" icon="checkmark" onPress={() => { updateSettings({ cookName: name.trim(), cookNum: num.trim(), diet, protein, powder, salad }); onClose(); }} style={{ marginTop: 18 }} />
     </>
   );
 }

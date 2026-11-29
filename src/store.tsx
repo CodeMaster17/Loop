@@ -8,7 +8,7 @@ import { addDays, dkey } from './lib/date';
 import { cancelReminder, scheduleDailyReminder } from './lib/notifications';
 import { pick, recentNames, seedDay } from './lib/plan';
 import { defaultPrefs, seedDayFromPrefs } from './lib/prefs';
-import { setActiveRules } from './lib/activeRules';
+import { dailyOf, setActiveDaily, setActiveRules } from './lib/activeRules';
 import { followRules, PLAN_VERSION, upgradePlan } from './lib/replan';
 import type { MealRules } from './domain/mealRules';
 import type { DayPlan, Lang, Prefs, Recipe, Settings, Slot, Store } from './types';
@@ -77,6 +77,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
             if (!s.done) s.done = {};
             if (typeof s.onboarded !== 'boolean') s.onboarded = false;
             if (!s.prefs) s.prefs = defaultPrefs();
+            setActiveDaily(dailyOf(s.settings));
             setActiveRules(s.mealRules, s.dayTypes);
             const upgraded = upgradePlan(s);
             const followed = followRules(s) > 0;
@@ -89,6 +90,7 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
         /* fall through to fresh */
       }
       const fs = freshStore();
+      setActiveDaily(dailyOf(fs.settings));
       setStore(fs);
       AsyncStorage.setItem(KEY, JSON.stringify(fs)).catch(() => {});
     })();
@@ -163,7 +165,10 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
     },
     toggleGroceryDone: (item) => commit((n) => { n.done[item] = !n.done[item]; }),
     setLang: (lang) => commit((n) => { n.settings.lang = lang; }),
-    updateSettings: (patch) => commit((n) => { Object.assign(n.settings, patch); }),
+    updateSettings: (patch) => {
+      setActiveDaily(dailyOf({ ...store.settings, ...patch }));
+      commit((n) => { Object.assign(n.settings, patch); });
+    },
     setReminder: async (on) => {
       commit((n) => { n.settings.reminder = on; });
       if (on) await scheduleDailyReminder(); else await cancelReminder();

@@ -233,6 +233,27 @@ export function sessionFor(rules: MealRules, key: string, typeKey: string): stri
   return typeKey === rules.week[weekdayOf(key)] ? rules.sessions?.[weekdayOf(key)] : undefined;
 }
 
+/** What you have every day, plan or no plan. */
+export interface Daily {
+  /** grams of protein from protein powder, counted at breakfast; 0 = none */
+  powder?: number;
+  /** salad with lunch and dinner */
+  salad?: boolean;
+}
+
+const SALAD: Portion = { name: 'Salad', protein: 0, fibre: 1.5, items: ['cucumber', 'tomato'], cook: true, unlessDish: ['salad'] };
+
+/** Foods added every day even without a plan: powder you make yourself, salad the cook makes. */
+export function dailyPortions(daily: Daily, meals: Record<Slot, Meal>): Record<AddSlot, Portion[]> {
+  const salad = (slot: Slot) => (daily.salad && !hasWord(meals[slot].name, 'salad') ? [SALAD] : []);
+  const powder: Portion[] = daily.powder
+    ? [{ name: 'Protein powder', protein: daily.powder, fibre: 0, items: [], cook: false, unlessDish: [] }] : [];
+  return { breakfast: powder, lunch: salad('lunch'), dinner: salad('dinner'), snack: [], preGym: [] };
+}
+
+/** A plan's own shake, left out when the daily powder is already counted. */
+const isPowder = (p: Portion) => /\bwhey\b|protein (powder|shake)/i.test(p.name);
+
 export interface DayRules {
   typeKey: string;
   type: DayType;
@@ -263,16 +284,22 @@ function dayNumber(key: string): number {
  * first, then each meal's. The same day always gives the same answer; equally good choices
  * take turns from day to day.
  */
-export function applyDayRules(rules: MealRules, key: string, meals: Record<Slot, Meal>, chosen?: Record<string, string>): DayRules {
+export function applyDayRules(rules: MealRules, key: string, meals: Record<Slot, Meal>, chosen?: Record<string, string>, daily: Daily = {}): DayRules {
   const typeKey = dayTypeFor(rules, key, chosen);
   const type = rules.dayTypes[typeKey];
   const turn = dayNumber(key);
   const dishName = (slot: AddSlot) => (slot === 'snack' || slot === 'preGym' ? '' : meals[slot].name);
   const fits = (p: Portion, slot: AddSlot) =>
-    !isRemovedDish(p.name) && !isAvoided(rules, key, p.name, p.items) && !p.unlessDish.some((w) => hasWord(dishName(slot), w));
+    !(daily.powder && isPowder(p)) && !isRemovedDish(p.name) && !isAvoided(rules, key, p.name, p.items) && !p.unlessDish.some((w) => hasWord(dishName(slot), w));
 
   const add: Record<AddSlot, Portion[]> = { breakfast: [], lunch: [], dinner: [], snack: [], preGym: [] };
   for (const f of [...rules.always, ...type.add]) if (fits(f, f.slot)) add[f.slot].push(f);
+  const everyDay = dailyPortions(daily, meals);
+  add.breakfast.unshift(...everyDay.breakfast);
+  // The plan's own salad counts as the daily one.
+  for (const slot of ['lunch', 'dinner'] as const) {
+    if (!add[slot].some((p) => hasWord(p.name, 'salad'))) add[slot].push(...everyDay[slot].filter((p) => fits(p, slot)));
+  }
   if (rules.preGym?.dayTypes.includes(typeKey)) {
     const ok = rules.preGym.options.filter((p) => fits(p, 'preGym'));
     if (ok.length) add.preGym.push(ok[turn % ok.length]);

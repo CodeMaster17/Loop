@@ -1,5 +1,5 @@
 import type { Meal, Slot, Store } from '../../types';
-import { dayRules, setActiveRules } from '../../lib/activeRules';
+import { dailyOf, dayAdds, dayRules, setActiveDaily, setActiveRules } from '../../lib/activeRules';
 import { addDays, dkey } from '../../lib/date';
 import { pick, weekIngredients } from '../../lib/plan';
 import { defaultPrefs, seedDayFromPrefs } from '../../lib/prefs';
@@ -38,7 +38,7 @@ const DAY: Record<Slot, Meal> = { breakfast: meal('Upma', 8), lunch: meal('Lemon
 const MON = '2026-11-30';
 const TUE = '2026-12-01';
 
-afterEach(() => { setActiveRules(null); setAddedDishNames([]); });
+afterEach(() => { setActiveDaily({}); setActiveRules(null); setAddedDishNames([]); });
 
 describe('parseMealRules', () => {
   it('reads a plan, also from a code block or with curly quotes', () => {
@@ -173,4 +173,60 @@ it('shows the workout planned for the day, not when another type was chosen', ()
   delete saved.sessions;
   expect(sessionFor(saved, MON, 'hard')).toBeUndefined();
   expect(err({ ...SAMPLE, dayTypes: { ...SAMPLE.dayTypes, hard: { ...SAMPLE.dayTypes.hard, mealAfter: 'tea' } } })).toMatch(/mealAfter/);
+});
+
+describe('daily protein powder', () => {
+  const powderOf = (d: ReturnType<typeof applyDayRules>) => Object.values(d.add).flat().filter((x) => /powder|whey|shake/i.test(x.name)).map((x) => [x.name, x.protein]);
+  it('is counted once every day, whatever the day type, and is in the total', () => {
+    for (const [k, c] of [[MON, {}], [TUE, {}], [TUE, { [TUE]: 'hard' }]] as const) {
+      const d = applyDayRules(read(SAMPLE), k, DAY, c, { powder: 30 });
+      expect(d.add.breakfast[0]).toMatchObject({ name: 'Protein powder', protein: 30, cook: false });
+      expect(d.protein).toBe(28 + Object.values(d.add).flat().reduce((n, x) => n + x.protein, 0));
+    }
+  });
+
+  it("replaces a plan's own whey, so it is never counted twice", () => {
+    const whey = { name: 'Whey in milk', protein: 30, items: ['milk'] };
+    const plan = read({ ...SAMPLE, portions: { ...SAMPLE.portions, breakfast: [whey] }, always: [{ ...whey, slot: 'snack', name: 'Protein shake' }] });
+    for (const k of [MON, TUE]) expect(powderOf(applyDayRules(plan, k, DAY, {}, { powder: 30 }))).toEqual([['Protein powder', 30]]);
+    expect(powderOf(applyDayRules(plan, TUE, DAY, {}, { powder: 0 })).map(([n]) => n)).toContain('Protein shake');
+  });
+
+  it('adds nothing to the grocery list or the cook, and switches off', () => {
+    setActiveRules(read(SAMPLE));
+    setActiveDaily({ powder: 30 });
+    expect(dayRules(MON, DAY)!.add.breakfast[0].items).toEqual([]);
+    setActiveDaily({ powder: 0 });
+    expect(powderOf(dayRules(MON, DAY)!).map(([n]) => n)).not.toContain('Protein powder');
+    setActiveDaily(dailyOf({}));
+    expect(powderOf(dayRules(MON, DAY)!)).toContainEqual(['Protein powder', 30]);
+  });
+});
+
+describe('daily salad', () => {
+  const salads = (a: Record<string, { name: string }[]>) => Object.entries(a).flatMap(([slot, ps]) => ps.filter((x) => x.name === 'Salad').map(() => slot));
+  it('is with lunch and dinner even without a plan, on the grocery list, unless the dish has it', () => {
+    setActiveDaily(dailyOf({}));
+    expect(salads(dayAdds(MON, DAY))).toEqual(['lunch', 'dinner']);
+    expect(salads(dayAdds(MON, { ...DAY, dinner: meal('Grilled Chicken + Salad', 36) }))).toEqual(['lunch']);
+    expect(Object.keys(weekIngredients({ [dkey(new Date())]: DAY })).sort()).toEqual(['cucumber', 'tomato']);
+    setActiveDaily(dailyOf({ salad: false, powder: 0 }));
+    expect(salads(dayAdds(MON, DAY))).toEqual([]);
+  });
+
+  it("is not added twice when the plan has its own, and respects foods to avoid", () => {
+    expect(salads(applyDayRules(read(SAMPLE), TUE, DAY, {}, { salad: true }).add)).toEqual(['lunch', 'dinner']);
+    const none = read({ ...SAMPLE, avoid: [{ words: ['cucumber'] }] });
+    expect(salads(applyDayRules(none, TUE, DAY, {}, { salad: true }).add)).toEqual([]);
+  });
+
+  it('reaches the cook, but protein powder does not', () => {
+    setActiveDaily(dailyOf({}));
+    const a = dayAdds(MON, DAY);
+    const add = Object.fromEntries(Object.entries(a).map(([k, ps]) => [k, ps.filter((x) => x.cook).map((x) => x.name)]));
+    const m = buildCookMessage({ dayLabel: 'Today', dateSub: '30 Nov', cookName: '', lang: 'english', part: 'all', emoji: false, videos: {}, meals: { breakfast: 'Upma', lunch: 'Lemon Rice', dinner: 'Uttapam' }, add });
+    expect(m).toContain('Lunch: Lemon Rice (+ Salad)');
+    expect(m).toContain('Dinner: Uttapam (+ Salad)');
+    expect(m).not.toMatch(/powder/i);
+  });
 });

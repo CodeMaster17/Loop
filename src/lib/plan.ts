@@ -2,7 +2,7 @@
 import { LIB } from '../data';
 import { DISHES } from '../data/cuisines';
 import { isFishDish } from '../domain/ingredients';
-import { dayRules, isAllowedOn } from './activeRules';
+import { dayAdds, isAllowedOn } from './activeRules';
 import { isInRotation } from './rotation';
 import type { DayPlan, Diet, LibMeal, Meal, Slot } from '../types';
 import { addDays, dkey } from './date';
@@ -80,8 +80,7 @@ export function weekIngredients(plan: Record<string, DayPlan>): Record<string, n
     SLOTS.forEach((s) => {
       day[s].i.forEach(count);
     });
-    const extra = dayRules(key, day);
-    if (extra) Object.values(extra.add).forEach((ps) => ps.forEach((x) => x.items.forEach(count)));
+    Object.values(dayAdds(key, day)).forEach((ps) => ps.forEach((x) => x.items.forEach(count)));
   }
   return map;
 }
